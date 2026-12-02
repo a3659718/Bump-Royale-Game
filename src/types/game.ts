@@ -3,7 +3,8 @@ export type CharacterId = 'panda' | 'bunny' | 'turtle' | 'penguin' | 'fox' | 'fr
 export type ItemType =
   'speed' | 'giant' | 'shield' | 'bomb' | 'superDash' | 'iceTrap' | 'magnet' | 'shrink' | 'spring';
 
-export type MapId = 'grass' | 'frozen' | 'lava' | 'space' | 'platforms';
+export type MapId =
+  'grass' | 'frozen' | 'lava' | 'space' | 'platforms' | 'desert' | 'clouds' | 'donut' | 'candy';
 
 export type Difficulty = 'easy' | 'normal' | 'hard' | 'expert';
 

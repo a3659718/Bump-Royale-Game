@@ -39,6 +39,10 @@ export function insideTerrain(shape: TerrainShape, x: number, y: number): boolea
         Math.abs(y) <= shape.halfHeight &&
         Math.abs(x) + Math.abs(y) <= shape.halfWidth + shape.halfHeight - shape.cut
       );
+    case 'ring': {
+      const d2 = x * x + y * y;
+      return d2 >= shape.inner * shape.inner && d2 <= shape.outer * shape.outer;
+    }
   }
 }
 

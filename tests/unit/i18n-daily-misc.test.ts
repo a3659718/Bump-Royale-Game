@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { en } from '../../src/i18n/en';
 import { zhTW } from '../../src/i18n/zh-TW';
+import { ja } from '../../src/i18n/ja';
+import { ko } from '../../src/i18n/ko';
 import { detectLocale, translator } from '../../src/i18n';
 import { dailyChallenge } from '../../src/services/MatchFactory';
 import { InputManager } from '../../src/game/input/InputManager';
@@ -8,11 +10,15 @@ import { EventBus } from '../../src/game/events/EventBus';
 import { levelFromXp } from '../../src/services/Progression';
 
 describe('i18n', () => {
-  it('zh-TW has every key with the same placeholders', () => {
+  it.each([
+    ['zh-TW', zhTW],
+    ['ja', ja],
+    ['ko', ko],
+  ] as const)('%s has every key with the same placeholders', (_name, dict) => {
     for (const k of Object.keys(en) as (keyof typeof en)[]) {
-      expect(zhTW[k], k).toBeTruthy();
+      expect(dict[k], k).toBeTruthy();
       const ph = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(',');
-      expect(ph(zhTW[k]), k).toBe(ph(en[k]));
+      expect(ph(dict[k]), k).toBe(ph(en[k]));
     }
   });
 
@@ -20,12 +26,15 @@ describe('i18n', () => {
     expect(detectLocale(['zh-TW', 'en'])).toBe('zh-TW');
     expect(detectLocale(['zh-HK'])).toBe('zh-TW');
     expect(detectLocale(['fr-FR', 'en-GB'])).toBe('en');
-    expect(detectLocale(['ja'])).toBe('en');
+    expect(detectLocale(['ja'])).toBe('ja');
+    expect(detectLocale(['ko-KR', 'en'])).toBe('ko');
   });
 
   it('interpolates variables', () => {
     expect(translator('en')('hud.alive', { n: 3 })).toBe('3 left');
     expect(translator('zh-TW')('hud.alive', { n: 3 })).toBe('剩 3 人');
+    expect(translator('ja')('hud.alive', { n: 3 })).toContain('3');
+    expect(translator('ko')('hud.alive', { n: 3 })).toContain('3');
   });
 });
 

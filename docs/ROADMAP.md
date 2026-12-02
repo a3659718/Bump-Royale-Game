@@ -11,6 +11,12 @@ animations, local progression (XP, coins, skins, titles, achievements).
 
 Follow-ups: sprite-sheet animation pass, more skins.
 
+v1.1 added 4 more maps (Desert Quicksand, Cloud Bounce, Donut Island, Candy Factory — 9 in total) and Japanese /
+Korean.
+
+Next content ideas: 🏴‍☠️ Pirate Ship (tilting deck that slides everyone toward one side), a single-player
+campaign / challenge ladder (e.g. "win on Donut Island against 3 expert bots", star ratings per stage).
+
 ## Phase 3 — Online Multiplayer
 
 - Node/WebSocket server running the existing DOM-free `GameSession` authoritatively.
@@ -30,5 +36,5 @@ services usable by multiple web games.
 
 ## Localization
 
-Shipped: English, 繁體中文. Reserved (`PLANNED_LOCALES`): 日本語, 한국어, 简体中文, Español — add a dictionary file
-typed as `Record<MessageKey, string>` and register it in `src/i18n/index.ts`.
+Shipped: English, 繁體中文, 日本語, 한국어. Reserved (`PLANNED_LOCALES`): 简体中文, Español — add a dictionary file
+typed as `Record<MessageKey, string>` and register it in `LOCALES` / `DICTS` in `src/i18n/index.ts`.

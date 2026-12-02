@@ -8,9 +8,10 @@ import { TILE_SIZE, type MapTheme } from '../../config/maps.config';
  * Image batching), which is far cheaper than re-tessellating vector Graphics
  * every frame.
  *
- * Frames are drawn at ATLAS_SCALE × world size for crispness on high-DPI screens.
+ * Frames are drawn at world size (ATLAS_SCALE = 1): the Blitter that draws tiles
+ * ignores scaling on both WebGL and Canvas, so the atlas must not be supersampled.
  */
-export const ATLAS_SCALE_WEBGL = 2;
+export const ATLAS_SCALE = 1;
 const CELL_BASE = 64;
 const COLS = 8;
 
@@ -29,6 +30,10 @@ export type AtlasFrame =
   | 'decoRock'
   | 'decoMetal'
   | 'decoWood'
+  | 'decoSand'
+  | 'decoCloud'
+  | 'decoCandy'
+  | 'belt'
   | 'pDot'
   | 'pRing'
   | 'pSquare'
@@ -53,6 +58,10 @@ const FRAMES: AtlasFrame[] = [
   'decoRock',
   'decoMetal',
   'decoWood',
+  'decoSand',
+  'decoCloud',
+  'decoCandy',
+  'belt',
   'pDot',
   'pRing',
   'pSquare',
@@ -62,6 +71,28 @@ const FRAMES: AtlasFrame[] = [
   'ember',
   'ripple',
 ];
+
+/** Frames drawn at tile size (the rest are sprites authored in 2x pixel units). */
+const TILE_FRAMES = new Set<AtlasFrame>([
+  'top0',
+  'top1',
+  'edge',
+  'lava',
+  'ice',
+  'warn',
+  'warnPending',
+  'warnLava',
+  'decoGrass',
+  'decoFlower',
+  'decoIce',
+  'decoRock',
+  'decoMetal',
+  'decoWood',
+  'decoSand',
+  'decoCloud',
+  'decoCandy',
+  'belt',
+]);
 
 function roundRect(
   ctx: CanvasRenderingContext2D,
@@ -102,7 +133,7 @@ export function buildAtlas(scene: Phaser.Scene, key: string, theme: MapTheme, S:
     let h = T;
     // Non-tile sprites below are authored in 2x pixel units.
     const k = S / 2;
-    const isTile = i < 14;
+    const isTile = TILE_FRAMES.has(name);
     if (!isTile) ctx.scale(k, k);
     switch (name) {
       case 'top0':
@@ -228,6 +259,57 @@ export function buildAtlas(scene: Phaser.Scene, key: string, theme: MapTheme, S:
         ctx.moveTo(3 * S, 22 * S);
         ctx.lineTo(29 * S, 22 * S);
         ctx.stroke();
+        break;
+      case 'decoSand':
+        // Little wind-swept dune ripples.
+        ctx.strokeStyle = 'rgba(185,132,74,0.45)';
+        ctx.lineWidth = 1.6 * S;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(6 * S, 14 * S);
+        ctx.quadraticCurveTo(12 * S, 10 * S, 18 * S, 14 * S);
+        ctx.moveTo(14 * S, 23 * S);
+        ctx.quadraticCurveTo(20 * S, 19 * S, 26 * S, 23 * S);
+        ctx.stroke();
+        break;
+      case 'decoCloud':
+        ctx.fillStyle = 'rgba(184,205,234,0.35)';
+        for (const [x, y, r] of [
+          [12, 18, 5],
+          [18, 15, 6],
+          [23, 19, 4.5],
+        ] as const) {
+          ctx.beginPath();
+          ctx.arc(x * S, y * S, r * S, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        break;
+      case 'decoCandy': {
+        // Sprinkles.
+        const cols = ['#ff5fa2', '#5bc0eb', '#ffd23f', '#7bd389'];
+        ctx.lineWidth = 2.2 * S;
+        ctx.lineCap = 'round';
+        for (const [x, y, a, c] of [
+          [9, 10, 0.6, 0],
+          [22, 9, -0.4, 1],
+          [14, 22, 1.2, 2],
+          [24, 22, 0.1, 3],
+        ] as const) {
+          ctx.strokeStyle = cols[c] as string;
+          ctx.beginPath();
+          ctx.moveTo((x - Math.cos(a) * 2.5) * S, (y - Math.sin(a) * 2.5) * S);
+          ctx.lineTo((x + Math.cos(a) * 2.5) * S, (y + Math.sin(a) * 2.5) * S);
+          ctx.stroke();
+        }
+        break;
+      }
+      case 'belt':
+        ctx.fillStyle = '#6c5b7b';
+        roundRect(ctx, 1 * S, 1 * S, T - 2 * S, T - 2 * S, 4 * S);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
+        ctx.fillRect(1 * S, 4 * S, T - 2 * S, 3 * S);
+        ctx.fillRect(1 * S, T - 7 * S, T - 2 * S, 3 * S);
         break;
       case 'pDot':
         ctx.fillStyle = '#fff';

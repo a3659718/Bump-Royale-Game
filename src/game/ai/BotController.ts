@@ -111,6 +111,20 @@ export class BotController {
     const al = Math.hypot(ax, ay);
     const move = al > 0.05 ? { x: ax / al, y: ay / al } : { x: 0, y: 0 };
 
+    // Conveyor belts: walk against the belt's pull so we end up where we meant to go.
+    if (world.arena.belts.length > 0 && me.dashTimer <= 0 && !(this.pending.dash && this.dashDir)) {
+      const belt = world.arena.conveyorAt(me.pos.x, me.pos.y);
+      if (belt) {
+        move.x -= belt.x / me.maxSpeed;
+        move.y -= belt.y / me.maxSpeed;
+        const ml = Math.hypot(move.x, move.y);
+        if (ml > 1) {
+          move.x /= ml;
+          move.y /= ml;
+        }
+      }
+    }
+
     // A dash whose path was checked in decide() goes exactly that way. On maps with
     // moving platforms the corrections below must not bend it: the bent direction was
     // never checked and often led into a gap. On solid islands the bend points back
@@ -241,6 +255,8 @@ export class BotController {
         return { x: g.platform.x, y: g.platform.y };
       }
     }
+    // Ring maps have no middle: head for the middle of the ring instead.
+    if (world.arena.innerRadius > 0) return world.arena.restPoint(world.time, me.pos.x, me.pos.y);
     return { x: 0, y: 0 };
   }
 
@@ -256,7 +272,11 @@ export class BotController {
     const alive = world.fighters.filter((f) => f.canAct);
     const survival = world.phase === 'suddenDeath' || alive.length <= 3;
 
-    out.push({ state: 'retreat', score: edge.danger * 1.3 + (myDist > futureR - 70 ? 0.9 : 0) });
+    const nearHole = arena.innerRadius > 0 && myDist < arena.innerRadius + 70;
+    out.push({
+      state: 'retreat',
+      score: edge.danger * 1.3 + (myDist > futureR - 70 || nearHole ? 0.9 : 0),
+    });
     if (arena.isThreatened(me.pos.x, me.pos.y, world.time, 1.5))
       out.push({ state: 'avoidHazard', score: 1.5 });
     if (me.hitStun > 0) out.push({ state: 'recover', score: 0.8 + edge.danger });
@@ -286,6 +306,10 @@ export class BotController {
     if (world.time < GAME.BOT_OPENING_GRACE) {
       this.state = 'wander';
       const c = this.safeCenter(world);
+      if (world.arena.innerRadius > 0) {
+        this.targetPoint = c; // ring maps: settle in the middle of the ring
+        return;
+      }
       const a = Math.atan2(me.pos.y - c.y, me.pos.x - c.x);
       this.targetPoint = { x: c.x + Math.cos(a) * 150, y: c.y + Math.sin(a) * 150 };
       return;
@@ -368,7 +392,11 @@ export class BotController {
       }
       default: {
         const a = this.rng.next() * Math.PI * 2;
-        const r = Math.min(120, world.arena.safeRadiusAt(world.time) * 0.3);
+        let r = Math.min(120, world.arena.safeRadiusAt(world.time) * 0.3);
+        if (world.arena.innerRadius > 0) {
+          const outer = Math.min(world.arena.safeRadiusAt(world.time), world.arena.fullRadius);
+          r = Math.min(r, Math.max(0, (outer - world.arena.innerRadius) * 0.3));
+        }
         this.targetPoint = { x: center.x + Math.cos(a) * r, y: center.y + Math.sin(a) * r };
       }
     }
@@ -393,8 +421,10 @@ export class BotController {
       x: target.pos.x + target.vel.x * p.predict,
       y: target.pos.y + target.vel.y * p.predict,
     };
-    // Push the target away from the arena centre (toward its nearest edge).
-    const center = this.safeCenter(world);
+    // Push the target away from the arena centre (toward its nearest edge). On ring
+    // maps "away from the middle of the ring" points at the nearer edge: hole or rim.
+    const center =
+      world.arena.innerRadius > 0 ? world.arena.restPoint(world.time, tp.x, tp.y) : this.safeCenter(world);
     let pushX = tp.x - center.x;
     let pushY = tp.y - center.y;
     let pl = Math.hypot(pushX, pushY);
@@ -539,7 +569,10 @@ export class BotController {
       if (f === me || !f.canAct) continue;
       const d = Math.hypot(f.pos.x - me.pos.x, f.pos.y - me.pos.y);
       // Prefer close targets that are near the edge.
-      const edgeness = Math.min(1, Math.hypot(f.pos.x, f.pos.y) / Math.max(1, safeR));
+      const fr = Math.hypot(f.pos.x, f.pos.y);
+      let edgeness = Math.min(1, fr / Math.max(1, safeR));
+      const inner = world.arena.innerRadius;
+      if (inner > 0) edgeness = Math.max(edgeness, Math.min(1, Math.max(0, 1 - (fr - inner) / 120)));
       let score = (1 - Math.min(1, d / 600)) * 0.9 + edgeness * 0.7;
       if (f.tangible === false) score -= 0.5; // can't hit ghosts / jumping frogs
       if (this.targetId === f.id) score += 0.12; // a little commitment avoids dithering

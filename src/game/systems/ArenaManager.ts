@@ -46,6 +46,16 @@ export interface WindZone {
   fy: number;
 }
 
+export interface Belt {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** Unit direction of travel (before reversals). */
+  dx: number;
+  dy: number;
+}
+
 export type GroundInfo =
   | { solid: true; ice: boolean; platform: Platform | null }
   | { solid: false; cause: 'edge' | 'hole' | 'lava' };
@@ -113,6 +123,14 @@ export class ArenaManager {
   readonly obstacles: Obstacle[] = [];
   readonly iceZones: IceZone[] = [];
   windZones: WindZone[] = [];
+  /** Conveyor belts (Candy Factory). Direction = belt.d * conveyorSign. */
+  readonly belts: Belt[] = [];
+  conveyorSpeed = 0;
+  conveyorSign: 1 | -1 = 1;
+  /** True during the warning before the belts reverse. */
+  conveyorWarning = false;
+  /** Ring maps (Donut): radius of the central hole, 0 elsewhere. */
+  readonly innerRadius: number;
   windActive = false;
   windWarning = false;
   lowGravity = false;
@@ -168,6 +186,10 @@ export class ArenaManager {
           this.obstacles.push({ kind: 'bumper', x: 0, y: 0, vx: 0, vy: 0, r: h.radius });
         }
       }
+      if (h.kind === 'conveyors') {
+        for (const b of h.belts) this.belts.push({ ...b });
+        this.conveyorSpeed = h.speed;
+      }
       if (h.kind === 'movingObstacles') {
         for (const o of h.obstacles)
           this.obstacles.push({ kind: 'block', x: o.ax, y: o.ay, vx: 0, vy: 0, r: o.radius });
@@ -188,7 +210,33 @@ export class ArenaManager {
     this.tilesByDistance.sort(
       (a, b) => (this.grid.centerDist[b] as number) - (this.grid.centerDist[a] as number) || a - b,
     );
+    this.innerRadius = def.terrain.kind === 'ring' ? def.terrain.inner : 0;
     this.updateMovers(0, 0);
+  }
+
+  /** Conveyor velocity (px/s) of the ground at (x, y), or null when not on a belt. */
+  conveyorAt(x: number, y: number): Vec2 | null {
+    for (const b of this.belts) {
+      if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) {
+        const v = this.conveyorSpeed * this.conveyorSign;
+        return { x: b.dx * v, y: b.dy * v };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * A point on solid ground to fall back to when in trouble: the middle of the map,
+   * or on ring maps (no middle) the middle of the ring at the given angle.
+   */
+  restPoint(t: number, x: number, y: number): Vec2 {
+    if (this.innerRadius <= 0) return { x: 0, y: 0 };
+    const outer = Math.min(this.safeRadiusAt(t), this.fullRadius);
+    const r = (this.innerRadius + Math.max(this.innerRadius, outer)) / 2;
+    const d = Math.hypot(x, y);
+    const ux = d > 1 ? x / d : 1;
+    const uy = d > 1 ? y / d : 0;
+    return { x: ux * r, y: uy * r };
   }
 
   // ---------------------------------------------------------------- shrink
@@ -526,6 +574,17 @@ export class ArenaManager {
           this.lowGravityWarning = !this.lowGravity && cyc >= h.interval - h.warn;
           if (this.lowGravity && !wasOn)
             emit('HAZARD_ACTIVATED', { kind: 'lowGravity', x: 0, y: 0, radius: 0 });
+          break;
+        }
+        case 'conveyors': {
+          if (h.flipEvery <= 0) break;
+          const n = Math.floor(t / h.flipEvery);
+          const sign: 1 | -1 = n % 2 === 0 ? 1 : -1;
+          if (sign !== this.conveyorSign) {
+            this.conveyorSign = sign;
+            emit('HAZARD_ACTIVATED', { kind: 'conveyors', x: 0, y: 0, radius: 0 });
+          }
+          this.conveyorWarning = t % h.flipEvery >= h.flipEvery - h.warn;
           break;
         }
         case 'wind': {

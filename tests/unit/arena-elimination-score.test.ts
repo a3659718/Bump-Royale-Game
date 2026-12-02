@@ -17,7 +17,8 @@ describe('Arena boundaries', () => {
     for (const id of MAP_IDS) {
       const a = arena(id);
       const R = a.safeRadiusAt(0);
-      expect(a.isSolid(0, 0, R), id).toBe(true);
+      const rest = a.restPoint(0, 1, 0);
+      expect(a.isSolid(rest.x, rest.y, R), id).toBe(true);
       expect(a.isSolid(2000, 0, R), id).toBe(false);
       expect(a.groundAt(2000, 0, R).solid).toBe(false);
     }
@@ -161,5 +162,42 @@ describe('Score calculation', () => {
     expect(mid.xp).toBeGreaterThan(last.xp);
     expect(win.xp).toBeGreaterThan(mid.xp);
     expect(win.coins).toBe(Math.floor(win.xp * 0.2));
+  });
+});
+
+describe('New map mechanics (v1.1)', () => {
+  const noop = (() => undefined) as never;
+
+  it('Donut Island: the central hole is void and bots rest on the ring', () => {
+    const a = arena('donut');
+    const R = a.safeRadiusAt(0);
+    expect(a.innerRadius).toBeGreaterThan(0);
+    expect(a.isSolid(0, 0, R)).toBe(false);
+    const rest = a.restPoint(0, 0, 300);
+    const d = Math.hypot(rest.x, rest.y);
+    expect(d).toBeGreaterThan(a.innerRadius);
+    expect(rest.y).toBeGreaterThan(0); // same angle as the asking point
+    expect(a.isSolid(rest.x, rest.y, R)).toBe(true);
+    // Non-ring maps keep the centre as the rest point.
+    expect(arena('grass').restPoint(0, 0, 300)).toEqual({ x: 0, y: 0 });
+  });
+
+  it('Candy Factory: belts carry along their direction and reverse on schedule', () => {
+    const a = arena('candy');
+    expect(a.belts.length).toBeGreaterThan(0);
+    const b = a.belts[0]!;
+    const cx = b.x + b.w / 2;
+    const cy = b.y + b.h / 2;
+    a.update(1, 1 / 60, noop);
+    const v1 = a.conveyorAt(cx, cy)!;
+    expect(v1).not.toBeNull();
+    expect(v1.x * b.dx + v1.y * b.dy).toBeGreaterThan(0);
+    const def = getMap('candy').hazards.find((h) => h.kind === 'conveyors');
+    if (!def || def.kind !== 'conveyors') throw new Error('candy has no conveyors');
+    a.update(def.flipEvery + 1, 1 / 60, noop);
+    const v2 = a.conveyorAt(cx, cy)!;
+    expect(v2.x * b.dx + v2.y * b.dy).toBeLessThan(0);
+    expect(a.conveyorAt(0, 0)).toBeNull();
+    expect(arena('grass').conveyorAt(cx, cy)).toBeNull();
   });
 });

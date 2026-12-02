@@ -56,6 +56,9 @@ export function Hud(props: { hud: HudState; touch: boolean; onPause: () => void 
       case 'lowGravity':
         banner = t('hud.lowGravity');
         break;
+      case 'beltsReverse':
+        banner = t('hud.beltsReverse');
+        break;
       case 'go':
         banner = t('hud.go');
         break;

@@ -111,15 +111,19 @@ test.describe('desktop', () => {
     await expect(page.getByTestId('stat-Matches played')).toHaveText('1');
   });
 
-  test('language switch to 繁體中文 and back, persisted', async ({ page }) => {
+  test('language switch (繁中/日本語/한국어) and back, persisted', async ({ page }) => {
     await page.goto('/');
-    await page.getByTestId('lang-switch').click();
+    await page.getByTestId('lang-switch').selectOption('zh-TW');
     await expect(page.getByRole('heading', { name: '全民碰碰大亂鬥' })).toBeVisible();
     await expect(page.getByTestId('quick-play')).toContainText('快速開戰');
     await page.reload();
     await expect(page.getByTestId('quick-play')).toContainText('快速開戰');
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW');
-    await page.getByTestId('lang-switch').click();
+    await page.getByTestId('lang-switch').selectOption('ja');
+    await expect(page.getByTestId('quick-play')).toContainText('クイックプレイ');
+    await page.getByTestId('lang-switch').selectOption('ko');
+    await expect(page.getByTestId('quick-play')).toContainText('빠른 대전');
+    await page.getByTestId('lang-switch').selectOption('en');
     await expect(page.getByTestId('quick-play')).toContainText('Quick Play');
   });
 

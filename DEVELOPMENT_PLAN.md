@@ -4,7 +4,7 @@ Priority: **Playable > Fun > Stable > Responsive > Deployable > Extensible**
 
 ## MVP scope
 
-Static web game (no backend): lobby, 8 characters, 5 maps, 9 power-ups, 1 human + up to 7 rule-based bots in 4
+Static web game (no backend): lobby, 8 characters, 9 maps, 9 power-ups, 1 human + up to 7 rule-based bots in 4
 difficulties, Quick / Custom / Daily modes, shrinking arena + Sudden Death, results, local progression, EN / 繁中,
 keyboard + touch, accessibility options, tests, CI/CD and deployment configuration.
 
@@ -53,9 +53,9 @@ ranked, tournaments, boss battles, spectator mode, accounts, global leaderboards
 | Lint               | `npm run lint`           | 0 problems                                                                                                                                                     |
 | Types              | `npm run typecheck`      | 0 errors                                                                                                                                                       |
 | Format             | `npx prettier --check .` | clean                                                                                                                                                          |
-| Unit + integration | `npm run test`           | **12 files, 111 tests passed**                                                                                                                                 |
+| Unit + integration | `npm run test`           | **12 files, 125 tests passed**                                                                                                                                 |
 | E2E                | `npm run test:e2e`       | **7 passed** (desktop full flow, persistence, language, custom/daily, CSP, mobile portrait touch, mobile landscape); ran 3× in a row green after stabilisation |
-| Build              | `npm run build`          | ✅ index 117 KB gz, Phaser chunk 318 KB gz (lazy)                                                                                                              |
+| Build              | `npm run build`          | ✅ index 127 KB gz (4 languages), Phaser chunk 318 KB gz (lazy)                                                                                                              |
 
 ## Known issues
 

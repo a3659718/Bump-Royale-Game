@@ -76,13 +76,17 @@ No stacking: re-collecting refreshes the timer; combined speed ×1.6 cap, knockb
 
 ## Maps
 
-| Map              | Terrain                                     | Hazards                                                                                     |
-| ---------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Grass Island     | circle r=352                                | none (beginner)                                                                             |
-| Frozen Lake      | superellipse 400×345, all ice               | crack clusters every 5 s from 15 s (2.5 s warning, permanent)                               |
-| Lava Arena       | circle r=340, lava void                     | lava bursts (r=64) every 5 s from 10 s, 2 s warning, 3.5 s active; faster shrink            |
-| Space Station    | octagon 736×608                             | 2 rotating bumpers, low gravity 7 s every 22 s (2.5 s warning), vanishing panels every 11 s |
-| Moving Platforms | island r=150 + 4 orbiting 192×160 platforms | platforms drift inward as the arena shrinks, sliding log, timed wind zone                   |
+| Map              | Terrain                                     | Hazards                                                                                                            |
+| ---------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Grass Island     | circle r=352                                | none (beginner)                                                                                                    |
+| Frozen Lake      | superellipse 400×345, all ice               | crack clusters every 5 s from 15 s (2.5 s warning, permanent)                                                      |
+| Lava Arena       | circle r=340, lava void                     | lava bursts (r=64) every 5 s from 10 s, 2 s warning, 3.5 s active; faster shrink                                   |
+| Space Station    | octagon 736×608                             | 2 rotating bumpers, low gravity 7 s every 22 s (2.5 s warning), vanishing panels every 11 s                        |
+| Moving Platforms | island r=150 + 4 orbiting 192×160 platforms | platforms drift inward as the arena shrinks, sliding log, timed wind zone                                          |
+| Desert Quicksand | superellipse 780×660                        | quicksand pits (r=56) every 6 s from 12 s, 2.5 s warning, 4.5 s open; sandstorm band (4 s on / 11 s off) from 20 s |
+| Cloud Bounce     | circle r=368                                | low gravity 8 s every 18 s, 4 orbiting bumpers, vanishing cloud patches (r=40) every 4 s                           |
+| Donut Island     | ring r=112…384 (hole in the middle)         | none; slower shrink (×0.75). Bots rest on the middle of the ring, never in the centre                              |
+| Candy Factory    | rounded square 736×704                      | 4 pinwheel conveyor belts (120 px/s, reverse every 14 s after a 2.5 s red flash), sliding lollipop                 |
 
 ## Bot AI
 

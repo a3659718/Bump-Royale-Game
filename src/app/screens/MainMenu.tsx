@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { CHARACTERS } from '../../config/characters.config';
-import { LOCALES } from '../../i18n';
+import { isLocale, LOCALES } from '../../i18n';
 import { levelFromXp } from '../../services/Progression';
 import { useApp } from '../../state/AppContext';
 import { Avatar, Btn } from '../../components/ui';
@@ -32,7 +32,6 @@ function Home(): ReactNode {
   const { t, save, setPage, actions, updateSave, locale } = useApp();
   const charId = save.profile.characterId;
   const { level, into, need } = levelFromXp(save.profile.totalXp);
-  const nextLocale = LOCALES.find((l) => l.id !== locale) ?? LOCALES[0]!;
   return (
     <main className="screen home" data-testid="main-menu">
       <div className="home-top">
@@ -43,15 +42,24 @@ function Home(): ReactNode {
           </span>
           <span className="coins">🪙 {save.profile.coins}</span>
         </div>
-        <button
-          type="button"
-          className="btn btn-ghost lang-switch"
-          data-testid="lang-switch"
-          aria-label={t('menu.language')}
-          onClick={() => updateSave((d) => void (d.settings.locale = nextLocale.id))}
-        >
-          🌐 {nextLocale.label}
-        </button>
+        <label className="btn btn-ghost lang-switch">
+          <span aria-hidden="true">🌐</span>
+          <select
+            data-testid="lang-switch"
+            aria-label={t('menu.language')}
+            value={locale}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (isLocale(v)) updateSave((d) => void (d.settings.locale = v));
+            }}
+          >
+            {LOCALES.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.label}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       <div className="logo" role="img" aria-label={t('app.title')}>

@@ -23,6 +23,7 @@ export type Banner =
   | { kind: 'shrinking' }
   | { kind: 'suddenDeath' }
   | { kind: 'lowGravity' }
+  | { kind: 'beltsReverse' }
   | { kind: 'go' };
 
 export interface DebugInfo {
@@ -178,6 +179,7 @@ export class GameEngine {
     on('ARENA_SHRINK_STARTED', () => this.setBanner({ kind: 'shrinking' }, 1.8));
     on('HAZARD_ACTIVATED', (p) => {
       if (p.kind === 'lowGravity') this.setBanner({ kind: 'lowGravity' }, 2);
+      if (p.kind === 'conveyors') this.setBanner({ kind: 'beltsReverse' }, 2);
     });
     on('HAZARD_WARNING', (p) => this.renderer?.fx({ kind: 'warning', x: p.x, y: p.y, radius: p.radius }));
     on('PLAYER_DASHED', (p) => {

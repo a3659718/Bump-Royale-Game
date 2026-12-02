@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/), versioning: SemVer.
 
+## [1.1.0] — 2026-12-02
+
+### Added
+
+- Four new maps (9 in total), all playable in Quick Play, Custom Battle and the Daily Challenge:
+  - 🏜️ **Desert Quicksand** — quicksand pits open after a bubbling warning; a sandstorm sweeps across the middle.
+  - ☁️ **Cloud Bounce** — floaty low-gravity spells, orbiting bumpers and cloud patches that fade away.
+  - 🍩 **Donut Island** — a new `ring` terrain with a hole in the middle; bots rest on the ring instead of the centre
+    and treat the hole as an edge.
+  - 🍬 **Candy Factory** — new `conveyors` hazard: belts carry fighters, flash red, then reverse every 14 s
+    ("Belts reversing!" banner); bots lean against the belt they stand on.
+- 日本語 and 한국어 (full translations, auto-detected from the browser); the language button is now a 🌐 picker.
+- Tests for the ring terrain, conveyor belts and the new languages; README screenshots of the new maps.
+
+### Fixed
+
+- On real GPUs (WebGL) the floor tiles were drawn at twice their size: Phaser's Blitter ignores its own scale, so
+  the 2× supersampled tile atlas never shrank back. The visible floor did not match where fighters could stand
+  (headless test browsers have only software WebGL, where the game picks Canvas — which is why tests and the README screenshots never showed it). The atlas is now drawn at world size.
+
 ## [1.0.3] — 2026-12-02
 
 ### Fixed

@@ -64,7 +64,7 @@ A unit test enforces that no character is both faster and heavier than average.
 ## Balance check
 
 `npm run sim` runs 6 bot-only matches per map (mixed Normal/Hard/Expert). For tuning, the same setup was run with
-48 matches per map (seeds 1001–1048). Latest results (1.0.3, 2026-12-02):
+48 matches per map (seeds 1001–1048). Latest results (1.1.0, 2026-12-02):
 
 | Map              | Avg match length | KOs credited | Self-eliminations |
 | ---------------- | ---------------- | ------------ | ----------------- |
@@ -73,6 +73,16 @@ A unit test enforces that no character is both faster and heavier than average.
 | Lava Arena       | 72.6 s           | 311          | 24 (7 %)          |
 | Space Station    | 51.1 s           | 328          | 8 (2 %)           |
 | Moving Platforms | 91.3 s           | 279          | 57 (17 %)         |
+| Desert Quicksand | 75.0 s           | 313          | 23 (7 %)          |
+| Cloud Bounce     | 39.7 s           | 324          | 12 (4 %)          |
+| Donut Island     | 66.4 s           | 302          | 31 (9 %)          |
+| Candy Factory    | 75.5 s           | 323          | 13 (4 %)          |
+
+1.1.0 adds the last four maps; the first five are bit-for-bit identical to 1.0.3 (the new bot logic only switches on
+for ring terrain and conveyor belts). Cloud Bounce first measured 32.1 s / 6 % self-eliminations on a r=336 island;
+widening it to r=368 and shortening the low-gravity spells (9 s → 8 s, every 16 s → 18 s) gave 39.7 s / 4 %.
+On Donut Island bots treat the middle of the ring as "safe" and count the inner hole as an edge when choosing whom
+to push; on Candy Factory they lean against the belt they stand on.
 
 Moving Platforms history: 1.0.1 → 141 self-eliminations (42 %), avg 58.1 s; 1.0.2 → 73 (22 %); 1.0.3 → 57 (17 %).
 The other four maps are bit-for-bit unchanged by both fixes.

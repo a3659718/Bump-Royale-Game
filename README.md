@@ -58,6 +58,14 @@ shrinking, and **the last one standing wins**.
 | <img src="docs/screenshots/gameplay.png" alt="Gameplay" width="520" />           | <img src="docs/screenshots/mobile.png" alt="Mobile" width="220" /> |
 | <img src="docs/screenshots/characters.png" alt="Character select" width="520" /> |                                                                    |
 
+New maps in 1.1:
+
+| 🏜️ Desert Quicksand                                                              | ☁️ Cloud Bounce                                                              |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| <img src="docs/screenshots/map-desert.png" alt="Desert Quicksand" width="380" /> | <img src="docs/screenshots/map-clouds.png" alt="Cloud Bounce" width="380" /> |
+| 🍩 **Donut Island**                                                              | 🍬 **Candy Factory**                                                         |
+| <img src="docs/screenshots/map-donut.png" alt="Donut Island" width="380" />      | <img src="docs/screenshots/map-candy.png" alt="Candy Factory" width="380" /> |
+
 ## How to play
 
 1. Open the [game](https://a3659718.github.io/Bump-Royale-Game/) and press **▶ Quick Play** (or pick a character first).
@@ -105,13 +113,17 @@ The character screen shows Speed / Weight / Power / Defense ratings derived from
 
 ## Maps
 
-| Map                 | What's special                                                           |
-| ------------------- | ------------------------------------------------------------------------ |
-| 🌿 Grass Island     | Friendly floating meadow — best for beginners                            |
-| ❄️ Frozen Lake      | Slippery ice; tiles crack before they break                              |
-| 🌋 Lava Arena       | Lava bursts from the floor (bubbles first); shrinks faster               |
-| 🚀 Space Station    | Rotating bumpers, low-gravity waves (hits fly further), vanishing panels |
-| 🛸 Moving Platforms | Platforms orbit the island, a sliding log and side wind — mind the gaps! |
+| Map                 | What's special                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------- |
+| 🌿 Grass Island     | Friendly floating meadow — best for beginners                                         |
+| ❄️ Frozen Lake      | Slippery ice; tiles crack before they break                                           |
+| 🌋 Lava Arena       | Lava bursts from the floor (bubbles first); shrinks faster                            |
+| 🚀 Space Station    | Rotating bumpers, low-gravity waves (hits fly further), vanishing panels              |
+| 🛸 Moving Platforms | Platforms orbit the island, a sliding log and side wind — mind the gaps!              |
+| 🏜️ Desert Quicksand | Quicksand pits open up (they bubble first) and sandstorms sweep across the middle     |
+| ☁️ Cloud Bounce     | Floaty low-gravity spells, orbiting bumpers and cloud patches that fade away          |
+| 🍩 Donut Island     | A ring with a hole in the middle — there is no safe centre to run to                  |
+| 🍬 Candy Factory    | Conveyor belts carry you around (they flash red, then reverse) and a sliding lollipop |
 
 ## Power-ups
 
@@ -152,7 +164,7 @@ Every level uses the same physics and cooldowns as the player — only reaction 
 
 ## Settings and accessibility
 
-- **Language**: English / 繁體中文 (auto-detected, switch any time).
+- **Language**: English / 繁體中文 / 日本語 / 한국어 (auto-detected from the browser, switch any time from the 🌐 menu).
 - **Volume**: separate SFX and music sliders, or mute.
 - **Reduced motion** and **screen-shake** toggle.
 - **Colour-blind helpers**: warnings and items always use shapes/icons, never colour alone.
@@ -202,7 +214,7 @@ npm run dev          # http://localhost:5173
 | `npm run preview`              | Serve `dist/` on http://localhost:4173                                                                                |
 | `npm run lint`                 | ESLint                                                                                                                |
 | `npm run typecheck`            | TypeScript checks                                                                                                     |
-| `npm run test`                 | Vitest unit + integration (111 tests, incl. a bot-vs-bot balance sim on all 5 maps)                                   |
+| `npm run test`                 | Vitest unit + integration (125 tests, incl. a bot-vs-bot balance sim on all 9 maps)                                   |
 | `npm run test:e2e`             | Playwright: builds, then plays real matches at desktop and phone sizes (first run: `npx playwright install chromium`) |
 | `node scripts/smoke.mjs [url]` | Headless smoke match with screenshots                                                                                 |
 
@@ -253,7 +265,7 @@ Daily Challenge and future online play. See [docs/ARCHITECTURE.md](docs/ARCHITEC
 
 On every push to `main`:
 
-1. **CI** runs lint, typecheck, 111 tests, the build and 7 browser E2E tests;
+1. **CI** runs lint, typecheck, 125 tests, the build and 7 browser E2E tests;
 2. if it passes, **Deploy** publishes `dist/` to the `gh-pages` branch → **GitHub Pages**:
    https://a3659718.github.io/Bump-Royale-Game/
 

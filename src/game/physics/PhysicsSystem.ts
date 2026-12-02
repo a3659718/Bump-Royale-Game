@@ -101,5 +101,13 @@ export class PhysicsSystem {
       f.pos.x += ground.platform.dx;
       f.pos.y += ground.platform.dy;
     }
+    // Conveyor belts carry whoever stands on them (Candy Factory).
+    if (!airborne && ground.solid && !ground.platform && env.arena.belts.length > 0) {
+      const belt = env.arena.conveyorAt(f.pos.x, f.pos.y);
+      if (belt) {
+        f.pos.x += belt.x * dt;
+        f.pos.y += belt.y * dt;
+      }
+    }
   }
 }

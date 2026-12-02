@@ -18,7 +18,7 @@ import {
   svgDataUri,
 } from '../rendering/art';
 import { EffectManager, hexToNum, type Particle } from '../rendering/EffectManager';
-import { ATLAS_SCALE_WEBGL, buildAtlas, type AtlasFrame } from '../rendering/TileAtlas';
+import { ATLAS_SCALE, buildAtlas, type AtlasFrame } from '../rendering/TileAtlas';
 import { HoleKind } from '../systems/ArenaManager';
 import type { CharacterId } from '../../types/game';
 
@@ -28,11 +28,16 @@ const DECO_BY_PATTERN: Record<MapTheme['pattern'], (h: number) => AtlasFrame | n
   rock: (h) => ((h & 3) !== 0 ? 'decoRock' : null),
   metal: () => 'decoMetal',
   wood: () => 'decoWood',
+  sand: (h) => ((h & 3) === 2 ? 'decoSand' : null),
+  cloud: (h) => ((h & 3) === 0 ? 'decoCloud' : null),
+  candy: (h) => ((h & 3) === 3 ? 'decoCandy' : null),
 };
 
 const TEX_SIZE = 192;
 const TEX_BODY_R = (BODY_R / 128) * TEX_SIZE;
-const FONT = 'ui-rounded, "Nunito", "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif';
+const FONT =
+  'ui-rounded, "Nunito", "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", "Hiragino Sans", "Yu Gothic UI", ' +
+  '"Meiryo", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif';
 
 interface FighterView {
   container: Phaser.GameObjects.Container;
@@ -147,15 +152,13 @@ export class ArenaScene extends Phaser.Scene implements Renderer {
     if (settings.reducedMotion) this.particles.budget = 120;
 
     this.cameras.main.setBackgroundColor(this.theme.voidColor);
-    // Supersample the atlas on WebGL; the Canvas renderer's Blitter cannot be scaled.
-    const S = this.game.config.renderType === Phaser.WEBGL ? ATLAS_SCALE_WEBGL : 1;
+    // The atlas is drawn at world size: Phaser's Blitter ignores its own scale on BOTH
+    // renderers (WebGL bobs use the raw frame size), so a supersampled atlas would draw
+    // every tile at 2x and the floor would no longer match the physics.
+    const S = ATLAS_SCALE;
     this.atlasScale = S;
     buildAtlas(this, this.atlasKey, this.theme, S);
-    const blit = (depth: number) =>
-      this.add
-        .blitter(0, 0, this.atlasKey)
-        .setScale(1 / S)
-        .setDepth(depth);
+    const blit = (depth: number) => this.add.blitter(0, 0, this.atlasKey).setDepth(depth);
     this.tilePool = new BobPool(blit(1), S);
     this.warnPool = new BobPool(blit(2), S);
     this.platPool = new BobPool(blit(3), S);
@@ -328,11 +331,13 @@ export class ArenaScene extends Phaser.Scene implements Renderer {
           continue;
         }
         if (!a.tileSolid(i, safeR)) continue;
+        const onBelt = a.belts.length > 0 && a.conveyorAt(x + half, y + half) !== null;
         if (pass === 0) pool.put(x, y + 7, 'edge');
         else if (pass === 1) {
-          pool.put(x, y, (ix + iy) % 2 === 0 ? 'top0' : 'top1');
+          pool.put(x, y, onBelt ? 'belt' : (ix + iy) % 2 === 0 ? 'top0' : 'top1');
           if (this.theme.pattern !== 'ice' && a.isIce(x + half, y + half)) pool.put(x, y, 'ice');
         } else {
+          if (onBelt) continue;
           const h = ((ix * 73856093) ^ (iy * 19349663)) >>> 0;
           const frame = deco(h);
           if (frame) pool.put(x, y, frame);
@@ -416,6 +421,7 @@ export class ArenaScene extends Phaser.Scene implements Renderer {
       g.lineStyle(3, 0xffffff, 0.8);
       g.strokeCircle(z.x, z.y, z.r);
     }
+    this.drawBelts(session, reduced);
     if (a.windActive || a.windWarning) {
       for (const z of a.windZones) {
         g.fillStyle(0xffffff, a.windActive ? 0.18 : 0.06);
@@ -445,6 +451,41 @@ export class ArenaScene extends Phaser.Scene implements Renderer {
             );
           }
         }
+      }
+    }
+  }
+
+  /** Chevrons scrolling along each conveyor; they flash red before the belts reverse. */
+  private drawBelts(session: GameSession, reduced: boolean): void {
+    const a = session.arena;
+    if (a.belts.length === 0) return;
+    const g = this.zoneG;
+    const safeR = a.safeRadiusAt(session.time);
+    const warn = a.conveyorWarning;
+    const blink = warn && (reduced || Math.floor(this.t * 6) % 2 === 0);
+    const color = blink ? 0xff2d55 : 0xffffff;
+    const spacing = 32;
+    const off = reduced ? 0 : (this.t * a.conveyorSpeed) % spacing;
+    for (const b of a.belts) {
+      const dx = b.dx * a.conveyorSign;
+      const dy = b.dy * a.conveyorSign;
+      const horizontal = b.dx !== 0;
+      const len = horizontal ? b.w : b.h;
+      const cx = b.x + b.w / 2;
+      const cy = b.y + b.h / 2;
+      for (let s = -len / 2 + off; s < len / 2; s += spacing) {
+        const px = horizontal ? cx + s * Math.sign(dx || 1) : cx;
+        const py = horizontal ? cy : cy + s * Math.sign(dy || 1);
+        if (Math.hypot(px, py) > safeR) continue;
+        g.fillStyle(color, warn ? 0.95 : 0.75);
+        g.fillTriangle(
+          px + dx * 9,
+          py + dy * 9,
+          px - dx * 5 - dy * 9,
+          py - dy * 5 + dx * 9,
+          px - dx * 5 + dy * 9,
+          py - dy * 5 - dx * 9,
+        );
       }
     }
   }
