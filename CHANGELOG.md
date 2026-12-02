@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/), versioning: SemVer.
 
+## [1.0.1] — 2026-12-02
+
+### Added
+
+- Live on GitHub Pages: https://a3659718.github.io/Bump-Royale-Game/ — the Deploy workflow publishes `dist/` to the
+  `gh-pages` branch after CI passes (no secrets needed); Cloudflare Pages runs only when its secrets are set.
+- Offline play and install-to-home-screen: a service worker generated at build time precaches every hashed file
+  (Phaser included); page loads are network-first so new versions arrive on the next online visit.
+- Detailed README in English and Traditional Chinese (`README.zh-TW.md`) with screenshots, rules, tables and FAQ.
+
+### Changed
+
+- The Phaser renderer chunk is prefetched while the player is on the menu (skipped with Data Saver), so the first
+  match starts without waiting for the download.
+- Open Graph tags use absolute URLs so shared links show the preview image.
+
 ## [1.0.0] — 2026-12-02
 
 ### Added

@@ -23,6 +23,7 @@ import {
   type Toast,
 } from '../state/AppContext';
 import { Toasts } from '../components/Toasts';
+import { prefetchPhaserHost } from '../game/rendering/loadPhaserHost';
 import { MainMenu } from './screens/MainMenu';
 import { CharacterSelect } from './screens/CharacterSelect';
 import { GameView } from './screens/GameView';
@@ -75,6 +76,7 @@ export function App(): ReactNode {
     if (!saveManager.persistent) pushToast(t('error.storage'), 'warning');
     document.documentElement.lang = save.settings.locale;
     fsm.transition('MAIN_MENU');
+    prefetchPhaserHost(); // the renderer downloads while the player browses the menu
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

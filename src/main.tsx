@@ -38,3 +38,12 @@ createRoot(rootEl).render(
     </RootBoundary>
   </StrictMode>,
 );
+
+// Offline play + installable app. Production only: the dev server must never be cached.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((e: unknown) => {
+      console.warn('[BumpRoyale] service worker not registered', e);
+    });
+  });
+}

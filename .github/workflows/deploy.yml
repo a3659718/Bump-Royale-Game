@@ -1,7 +1,13 @@
-name: Deploy to Cloudflare Pages
+name: Deploy
 
-# Runs after CI succeeds on main. A failed build or deploy never replaces the
-# live site: Cloudflare Pages keeps serving the previous successful deployment.
+# Runs after CI (lint, typecheck, unit/integration, build, E2E) succeeds on main.
+# A failed CI never replaces the live site: the previous deployment keeps serving.
+#
+# 1. GitHub Pages — always. Publishes dist/ to the gh-pages branch using the
+#    built-in GITHUB_TOKEN (no secrets needed).
+#    Live URL: https://a3659718.github.io/Bump-Royale-Game/
+# 2. Cloudflare Pages — optional, only when CLOUDFLARE_API_TOKEN and
+#    CLOUDFLARE_ACCOUNT_ID repository secrets are set (see docs/DEPLOYMENT.md).
 on:
   workflow_run:
     workflows: [CI]
@@ -10,8 +16,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  deployments: write
+  contents: write # push the gh-pages branch
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -28,16 +37,35 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Check deployment secrets
+
+      - name: Publish dist/ to GitHub Pages (gh-pages branch)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          cd dist
+          touch .nojekyll
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Deploy ${SHA}"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+          echo "### 🎮 Play: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check Cloudflare secrets
+        id: cf
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if [ -z "$CF_TOKEN" ] || [ -z "$CF_ACCOUNT" ]; then
-            echo "::error::Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets (see docs/DEPLOYMENT.md)."
-            exit 1
+          if [ -n "$CF_TOKEN" ] && [ -n "$CF_ACCOUNT" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Cloudflare secrets not set — skipping the optional Cloudflare Pages deploy."
           fi
       - name: Deploy dist/ to Cloudflare Pages
+        if: steps.cf.outputs.enabled == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

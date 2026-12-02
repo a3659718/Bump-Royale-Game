@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { GameEngine, type HudState } from '../../game/core/GameEngine';
 import type { PhaserHost } from '../../game/rendering/PhaserHost';
+import { loadPhaserHost } from '../../game/rendering/loadPhaserHost';
 import type { MatchConfig } from '../../networking/protocol';
 import { useApp } from '../../state/AppContext';
 import { Hud } from '../../components/Hud';
@@ -56,7 +57,7 @@ export function GameView(props: { config: MatchConfig }): ReactNode {
     });
     engineRef.current = engine;
 
-    import('../../game/rendering/PhaserHost')
+    loadPhaserHost()
       .then(({ PhaserHost }) => {
         if (cancelled) return;
         host = new PhaserHost(container, engine, settings);

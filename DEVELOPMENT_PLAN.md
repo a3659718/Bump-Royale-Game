@@ -13,18 +13,18 @@ ranked, tournaments, boss battles, spectator mode, accounts, global leaderboards
 
 ## Milestones
 
-| #   | Milestone                                                                                             | Status                                         |
-| --- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| 1   | Environment check, Node.js LTS install, dependency selection & pinning                                | ✅                                             |
-| 2   | Deterministic simulation core: RNG, fighters, physics, collisions, arena/tiles, shrink, hazards       | ✅                                             |
-| 3   | Dash, 8 skills, 9 power-ups, elimination/KO/placement rules, results                                  | ✅                                             |
-| 4   | Bot AI (utility FSM + steering), 4 difficulties, headless balance sim                                 | ✅                                             |
-| 5   | Phaser renderer (atlas + blitters, pooled particles), procedural art & audio                          | ✅                                             |
-| 6   | React UI: lobby, character select, custom, daily, how-to, stats, settings, HUD, touch, pause, results | ✅                                             |
-| 7   | Save data (versioned, validated, migrated), progression, achievements, i18n                           | ✅                                             |
-| 8   | Unit, integration and E2E tests; lint; typecheck                                                      | ✅                                             |
-| 9   | Production build, CSP, headers, icons/OG image, CI/CD workflows, docs                                 | ✅                                             |
-| 10  | Public deployment                                                                                     | ⏳ needs owner's Cloudflare/Vercel credentials |
+| #   | Milestone                                                                                             | Status          |
+| --- | ----------------------------------------------------------------------------------------------------- | --------------- |
+| 1   | Environment check, Node.js LTS install, dependency selection & pinning                                | ✅              |
+| 2   | Deterministic simulation core: RNG, fighters, physics, collisions, arena/tiles, shrink, hazards       | ✅              |
+| 3   | Dash, 8 skills, 9 power-ups, elimination/KO/placement rules, results                                  | ✅              |
+| 4   | Bot AI (utility FSM + steering), 4 difficulties, headless balance sim                                 | ✅              |
+| 5   | Phaser renderer (atlas + blitters, pooled particles), procedural art & audio                          | ✅              |
+| 6   | React UI: lobby, character select, custom, daily, how-to, stats, settings, HUD, touch, pause, results | ✅              |
+| 7   | Save data (versioned, validated, migrated), progression, achievements, i18n                           | ✅              |
+| 8   | Unit, integration and E2E tests; lint; typecheck                                                      | ✅              |
+| 9   | Production build, CSP, headers, icons/OG image, CI/CD workflows, docs                                 | ✅              |
+| 10  | Public deployment                                                                                     | ✅ GitHub Pages |
 
 ## Acceptance criteria
 
@@ -43,7 +43,7 @@ ranked, tournaments, boss battles, spectator mode, accounts, global leaderboards
 | Production build succeeds           | ✅     | `npm run build`                                                         |
 | No known blocking runtime errors    | ✅     | E2E fails on any page/console error in the full flow                    |
 | Tests actually executed             | ✅     | see below                                                               |
-| Deployment status reported honestly | ✅     | not deployed (no credentials)                                           |
+| Deployment status reported honestly | ✅     | GitHub Pages: https://a3659718.github.io/Bump-Royale-Game/              |
 | No paid LLM APIs                    | ✅     | none used                                                               |
 
 ## Test results (2026-12-02, Windows 11, Node 26.14, Chromium 1255)
@@ -68,6 +68,5 @@ ranked, tournaments, boss battles, spectator mode, accounts, global leaderboards
 
 ## Next steps
 
-1. Deploy (see docs/DEPLOYMENT.md) and run `scripts/smoke.mjs` against the public URL.
-2. Playtest with humans; tune Frozen Lake / Space Station pace and platform-map bots.
-3. Service worker for offline play; more cosmetics; Phase 3 online multiplayer (docs/ROADMAP.md).
+1. Playtest with humans; tune Frozen Lake / Space Station pace and platform-map bots.
+2. More cosmetics; Phase 3 online multiplayer (docs/ROADMAP.md).
