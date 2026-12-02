@@ -57,6 +57,42 @@ type Emit = <K extends keyof GameEventMap>(type: K, payload: GameEventMap[K]) =>
  * platforms and obstacles. Every "is there ground here?" question is answered
  * here so that gameplay and rendering always agree.
  */
+type PlatformHazard = Extract<MapDef['hazards'][number], { kind: 'movingPlatforms' }>;
+
+/** Centre of platform `i` at time `t` (pure, so bots can ask where it will be). */
+function platformCentre(
+  h: PlatformHazard,
+  i: number,
+  angle0: number,
+  t: number,
+  safeR: number,
+): { x: number; y: number } {
+  const a = angle0 + h.angularSpeed * t;
+  // Platforms drift inward as the safe zone shrinks, squeezing everyone together.
+  const maxOrbit = Math.max(0, safeR - Math.hypot(h.width, h.height) * 0.38);
+  const orbit = Math.min(h.orbitRadius + h.wobble * Math.sin(t * 0.9 + i * 1.7), maxOrbit);
+  return { x: Math.cos(a) * orbit, y: Math.sin(a) * orbit };
+}
+
+/** Whether a platform centred at (cx, cy) has a tile under (x, y) inside the safe radius. */
+function platformCovers(
+  x: number,
+  y: number,
+  cx: number,
+  cy: number,
+  w: number,
+  h: number,
+  safeR: number,
+): boolean {
+  const lx = x - cx;
+  const ly = y - cy;
+  if (Math.abs(lx) > w / 2 || Math.abs(ly) > h / 2) return false;
+  // Platforms are made of tiles too: the tile under the point must be inside the safe radius.
+  const tx = cx + (Math.floor((lx + w / 2) / TILE_SIZE) + 0.5) * TILE_SIZE - w / 2;
+  const ty = cy + (Math.floor((ly + h / 2) / TILE_SIZE) + 0.5) * TILE_SIZE - h / 2;
+  return Math.hypot(tx, ty) <= safeR;
+}
+
 export class ArenaManager {
   readonly def: MapDef;
   readonly grid: TileGrid;
@@ -223,16 +259,37 @@ export class ArenaManager {
 
   platformAt(x: number, y: number, safeR: number): Platform | null {
     for (const p of this.platforms) {
-      const lx = x - p.x;
-      const ly = y - p.y;
-      if (Math.abs(lx) <= p.w / 2 && Math.abs(ly) <= p.h / 2) {
-        // Platforms are made of tiles too: the tile under the point must be inside the safe radius.
-        const tx = p.x + (Math.floor((lx + p.w / 2) / TILE_SIZE) + 0.5) * TILE_SIZE - p.w / 2;
-        const ty = p.y + (Math.floor((ly + p.h / 2) / TILE_SIZE) + 0.5) * TILE_SIZE - p.h / 2;
-        if (Math.hypot(tx, ty) <= safeR) return p;
-      }
+      if (platformCovers(x, y, p.x, p.y, p.w, p.h, safeR)) return p;
     }
     return null;
+  }
+
+  /**
+   * Like isThreatened, but with moving platforms where they will be at time `at`.
+   * Bots use it to plan dashes: a platform that is under a point now may have
+   * moved away by the time they arrive (and vice versa).
+   */
+  isThreatenedAt(x: number, y: number, t: number, lookahead: number, at: number): boolean {
+    const ix = tileCoord(x);
+    const iy = tileCoord(y);
+    const safeR = this.safeRadiusAt(t + lookahead);
+    if (ix >= 0 && iy >= 0) {
+      const i = tileIndex(ix, iy);
+      if ((this.warnAt[i] as number) > 0) return true;
+      if (this.tileSolid(i, safeR)) return false;
+    }
+    if (this.platforms.length === 0) return true;
+    const atR = this.safeRadiusAt(at);
+    let pi = 0;
+    for (const h of this.def.hazards) {
+      if (h.kind !== 'movingPlatforms') continue;
+      for (let k = 0; k < h.count; k++) {
+        const p = this.platforms[pi++] as Platform;
+        const c = platformCentre(h, k, p.angle0, at, atR);
+        if (platformCovers(x, y, c.x, c.y, p.w, p.h, safeR)) return false;
+      }
+    }
+    return true;
   }
 
   groundAt(x: number, y: number, safeR: number): GroundInfo {
@@ -348,12 +405,7 @@ export class ArenaManager {
       if (h.kind === 'movingPlatforms') {
         for (let i = 0; i < h.count; i++) {
           const p = this.platforms[pi++] as Platform;
-          const a = p.angle0 + h.angularSpeed * t;
-          // Platforms drift inward as the safe zone shrinks, squeezing everyone together.
-          const maxOrbit = Math.max(0, safeR - Math.hypot(h.width, h.height) * 0.38);
-          const orbit = Math.min(h.orbitRadius + h.wobble * Math.sin(t * 0.9 + i * 1.7), maxOrbit);
-          const nx = Math.cos(a) * orbit;
-          const ny = Math.sin(a) * orbit;
+          const { x: nx, y: ny } = platformCentre(h, i, p.angle0, t, safeR);
           p.dx = dt > 0 ? nx - p.x : 0;
           p.dy = dt > 0 ? ny - p.y : 0;
           p.x = nx;

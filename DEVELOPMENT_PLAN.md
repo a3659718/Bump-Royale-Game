@@ -59,7 +59,7 @@ ranked, tournaments, boss battles, spectator mode, accounts, global leaderboards
 
 ## Known issues
 
-- Bots on Moving Platforms self-eliminate more often than elsewhere (~35 % of eliminations).
+- Bots on Moving Platforms self-eliminate more often than elsewhere (22 % of eliminations, down from 42 % in 1.0.1).
 - In environments without GPU acceleration rendering falls back to Canvas (~22 fps in headless software rendering);
   real GPUs use WebGL. Below 12 fps the game runs in slow motion.
 - The in-app preview pane used during development throttles animation frames when hidden, so visual verification
@@ -68,5 +68,5 @@ ranked, tournaments, boss battles, spectator mode, accounts, global leaderboards
 
 ## Next steps
 
-1. Playtest with humans; tune Frozen Lake / Space Station pace and platform-map bots.
+1. Playtest with humans; tune Frozen Lake / Space Station pace.
 2. More cosmetics; Phase 3 online multiplayer (docs/ROADMAP.md).

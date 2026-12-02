@@ -270,7 +270,7 @@ and `CLOUDFLARE_ACCOUNT_ID` repository secrets exist) and Vercel are also suppor
 
 - One player vs bots only; no online multiplayer yet.
 - Records are local to the browser and can be edited — not a trusted global ranking.
-- On Moving Platforms, bots sometimes fall into the gaps on their own.
+- On Moving Platforms, bots still occasionally fall into the gaps on their own (about 1 in 5 eliminations, down from 2 in 5).
 
 ## License
 

@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/), versioning: SemVer.
 
+## [1.0.2] — 2026-12-02
+
+### Fixed
+
+- Moving Platforms: bots falling off on their own dropped from 42 % to 22 % of eliminations (48 bot-only matches,
+  same seeds); matches there now last ~89 s instead of ~58 s and have more real knock-outs. A bot's checked dash is
+  no longer bent by its anti-slide steering, dash paths are sampled finely enough to catch narrow gaps, and moving
+  platforms are checked where they will be when the bot arrives (`ArenaManager.isThreatenedAt`). Other maps are
+  unchanged.
+
 ## [1.0.1] — 2026-12-02
 
 ### Added

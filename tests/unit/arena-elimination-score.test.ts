@@ -59,6 +59,22 @@ describe('Arena boundaries', () => {
     expect(a.isSolid(50, 0, R)).toBe(true);
   });
 
+  it('bots can ask where a moving platform will be (not just where it is now)', () => {
+    const a = arena('platforms');
+    a.update(10, 1 / 60, (() => undefined) as never);
+    const p = a.platforms[0]!;
+    // The centre of a platform (off the island).
+    const x = p.x;
+    const y = p.y;
+    expect(a.isThreatened(x, y, 10, 0)).toBe(false); // there is ground right now
+    expect(a.isThreatenedAt(x, y, 10, 0, 10)).toBe(false); // same instant: same answer
+    // An eighth of a turn later (4 platforms, 90° apart) that spot is between platforms.
+    const later = 10 + Math.PI / 4 / 0.22;
+    expect(a.isThreatenedAt(x, y, 10, 0, later)).toBe(true);
+    // Solid island ground is never threatened by platform motion.
+    expect(a.isThreatenedAt(0, 0, 10, 0, later)).toBe(false);
+  });
+
   it('hazard tiles are warned before they become holes', () => {
     const a = arena('frozen');
     const events: string[] = [];

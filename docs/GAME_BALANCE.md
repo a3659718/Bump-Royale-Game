@@ -63,15 +63,27 @@ A unit test enforces that no character is both faster and heavier than average.
 
 ## Balance check
 
-`npm run sim` runs 6 bot-only matches per map (mixed Normal/Hard/Expert). Latest run (2026-12-02):
+`npm run sim` runs 6 bot-only matches per map (mixed Normal/Hard/Expert). For tuning, the same setup was run with
+48 matches per map (seeds 1001–1048), before and after the 1.0.2 platform fix (2026-12-02):
 
-| Map              | Avg match length | KOs credited | Self-eliminations |
-| ---------------- | ---------------- | ------------ | ----------------- |
-| Grass Island     | 85.2 s           | 37           | 5                 |
-| Frozen Lake      | 39.0 s           | 38           | 4                 |
-| Lava Arena       | 72.6 s           | 39           | 3                 |
-| Space Station    | 49.7 s           | 41           | 1                 |
-| Moving Platforms | 66.4 s           | 27           | 15                |
+| Map              | Avg match length  | KOs credited  | Self-eliminations          |
+| ---------------- | ----------------- | ------------- | -------------------------- |
+| Grass Island     | 88.0 s            | 304           | 32 (10 %)                  |
+| Frozen Lake      | 37.2 s            | 326           | 10 (3 %)                   |
+| Lava Arena       | 72.6 s            | 311           | 24 (7 %)                   |
+| Space Station    | 51.1 s            | 328           | 8 (2 %)                    |
+| Moving Platforms | 89.2 s (was 58.1) | 263 (was 195) | 73 — 22 % (was 141 — 42 %) |
 
-Bot-only matches are more aggressive than matches with a human. Frozen Lake / Space are the fastest and Moving
-Platforms has the most self-eliminations — the main candidates for further tuning.
+The first four maps are bit-for-bit unchanged by the fix. On Moving Platforms most remaining self-eliminations are
+bots retreating off a platform late in the match; a "check the walk across the gap first" rule was tried and only
+gained 1 point, so it was not kept.
+
+**What the 1.0.2 fix changed (Moving Platforms only):** two thirds of the self-eliminations happened _during the
+bot's own dash_ along a path it had checked. Causes: (1) on the dash tick, the anti-slide steering bent the dash away
+from the checked direction — on platforms that bend led into gaps, so a checked dash is now never bent there (on solid
+islands the bend points back toward the middle and measurably saves bots, so it stays); (2) path samples every 28 px
+could skip a narrow gap — platform maps now sample every 12 px; (3) platforms were checked where they are now —
+`ArenaManager.isThreatenedAt` checks where they will be when the bot arrives. A post-dash "hard brake" was also
+tested and removed: it made no difference on platforms and slightly hurt the other maps.
+
+Bot-only matches are more aggressive than matches with a human. Frozen Lake / Space are the fastest maps.

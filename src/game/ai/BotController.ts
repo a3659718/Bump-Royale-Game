@@ -34,6 +34,11 @@ export interface BotWorld {
   duration: number;
 }
 
+/** Spacing of dash-path safety samples. Moving-platform maps need a finer step so
+ * narrow gaps between platforms can't slip between two samples. */
+const PATH_STEP = 28;
+const PATH_STEP_PLATFORMS = 12;
+
 const PROBE_DIRS = Array.from({ length: 12 }, (_, i) => {
   const a = (i / 12) * Math.PI * 2;
   return { x: Math.cos(a), y: Math.sin(a) };
@@ -106,15 +111,20 @@ export class BotController {
     const al = Math.hypot(ax, ay);
     const move = al > 0.05 ? { x: ax / al, y: ay / al } : { x: 0, y: 0 };
 
-    // Hard guard: never deliberately walk onto unsafe ground right in front of us
-    // (gaps between platforms, holes). Mistakes are injected separately.
-    if (this.pending.dash && this.dashDir) {
-      // Dash exactly along the direction whose path was checked in decide().
+    // A dash whose path was checked in decide() goes exactly that way. On maps with
+    // moving platforms the corrections below must not bend it: the bent direction was
+    // never checked and often led into a gap. On solid islands the bend points back
+    // toward the middle, which measurably saves bots near the edge, so it stays.
+    const checkedDash = this.pending.dash && this.dashDir !== null;
+    const lockedDash = checkedDash && world.arena.platforms.length > 0;
+    if (checkedDash && this.dashDir) {
       move.x = this.dashDir.x;
       move.y = this.dashDir.y;
       this.guardOffUntil = world.time + 0.2;
     }
     this.dashDir = null;
+    // Hard guard: never deliberately walk onto unsafe ground right in front of us
+    // (gaps between platforms, holes). Mistakes are injected separately.
     if (
       world.time >= this.mistakeUntil &&
       world.time >= this.guardOffUntil &&
@@ -130,9 +140,9 @@ export class BotController {
       }
     }
 
-    // Counter-steer when sliding toward danger (important on ice).
     const speed = Math.hypot(me.vel.x, me.vel.y);
-    if (speed > 60 && avoid.danger > 0.2) {
+    // Counter-steer when sliding toward danger (important on ice).
+    if (!lockedDash && speed > 60 && avoid.danger > 0.2) {
       move.x = move.x * 0.4 - (me.vel.x / speed) * 0.6;
       move.y = move.y * 0.4 - (me.vel.y / speed) * 0.6;
       const ml = Math.hypot(move.x, move.y) || 1;
@@ -418,11 +428,25 @@ export class BotController {
     }
   }
 
-  /** Whether every point along a straight path is (and stays) solid ground. */
+  /**
+   * Whether every point along a straight dash path is (and stays) solid ground.
+   * Sampled finely enough that narrow gaps between platforms can't slip between
+   * samples, and moving platforms are checked where they will be when we get there.
+   */
   pathSafe(world: BotWorld, dir: { x: number; y: number }, length: number): boolean {
     const me = this.fighter;
-    for (let d = 28; d <= length; d += 28) {
-      if (world.arena.isThreatened(me.pos.x + dir.x * d, me.pos.y + dir.y * d, world.time, 0.5)) return false;
+    const dashSpeed = me.maxSpeed * PHYSICS.DASH_SPEED_MULTIPLIER;
+    const moving = world.arena.platforms.length > 0;
+    const step = moving ? PATH_STEP_PLATFORMS : PATH_STEP;
+    for (let d = step; d <= length; d += step) {
+      const x = me.pos.x + dir.x * d;
+      const y = me.pos.y + dir.y * d;
+      if (world.arena.isThreatened(x, y, world.time, 0.5)) return false;
+      if (moving) {
+        // Arrival time: dash speed for the dash itself, slower for the slide after it.
+        const eta = d / (d < dashSpeed * PHYSICS.DASH_DURATION ? dashSpeed : me.maxSpeed);
+        if (world.arena.isThreatenedAt(x, y, world.time, 0.5, world.time + eta)) return false;
+      }
     }
     return true;
   }
