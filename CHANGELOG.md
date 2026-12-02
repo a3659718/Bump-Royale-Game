@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/), versioning: SemVer.
 
+## [1.0.3] — 2026-12-02
+
+### Fixed
+
+- Moving Platforms: bots no longer walk off the inner edge of a platform into a narrow gap next to the island — the
+  "don't step onto unsafe ground" guard now checks the whole stretch ahead, not one point that could land across the
+  gap. Self-eliminations 73 → 57 (22 % → 17 %), KOs 263 → 279 over 48 matches; other maps unchanged.
+
 ## [1.0.2] — 2026-12-02
 
 ### Fixed

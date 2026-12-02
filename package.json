@@ -1,7 +1,7 @@
 {
   "name": "bump-royale",
   "private": true,
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Bump Royale (全民碰碰大亂鬥) - Bump. Survive. Be the Last One Standing! A casual physics battle arena for the web.",
   "license": "MIT",
   "type": "module",

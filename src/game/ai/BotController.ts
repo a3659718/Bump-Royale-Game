@@ -131,7 +131,7 @@ export class BotController {
       (move.x !== 0 || move.y !== 0)
     ) {
       const ahead = me.radius + 22 + Math.hypot(me.vel.x, me.vel.y) * 0.22;
-      if (world.arena.isThreatened(me.pos.x + move.x * ahead, me.pos.y + move.y * ahead, world.time, 0.6)) {
+      if (this.groundAheadUnsafe(world, move, ahead)) {
         move.x = -move.x * 0.5 + avoid.x;
         move.y = -move.y * 0.5 + avoid.y;
         const ml = Math.hypot(move.x, move.y) || 1;
@@ -161,6 +161,23 @@ export class BotController {
     this.pending.dash = this.pending.skill = this.pending.item = false;
     me.botState = this.state;
     return input;
+  }
+
+  /**
+   * Whether the ground straight ahead (up to `ahead`) is unsafe. On solid maps the
+   * end point is enough. With moving platforms the gap between a platform and the
+   * island can be narrower than `ahead`: the end point then lands on solid ground
+   * across the gap and the bot walked straight into it, so check the whole stretch.
+   */
+  private groundAheadUnsafe(world: BotWorld, dir: { x: number; y: number }, ahead: number): boolean {
+    const me = this.fighter;
+    const arena = world.arena;
+    if (arena.isThreatened(me.pos.x + dir.x * ahead, me.pos.y + dir.y * ahead, world.time, 0.6)) return true;
+    if (arena.platforms.length === 0) return false;
+    for (let d = PATH_STEP_PLATFORMS; d < ahead; d += PATH_STEP_PLATFORMS) {
+      if (arena.isThreatened(me.pos.x + dir.x * d, me.pos.y + dir.y * d, world.time, 0.6)) return true;
+    }
+    return false;
   }
 
   /** Points around the bot that are (or will soon be) unsafe push the bot away. */

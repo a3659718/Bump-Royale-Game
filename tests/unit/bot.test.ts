@@ -27,6 +27,35 @@ function bot(
   return new Fighter({ ...participant('bot', characterId), difficulty }, { x, y });
 }
 
+describe('Bot gap awareness (Moving Platforms)', () => {
+  it('sees a gap narrower than its look-ahead between a platform and the island', () => {
+    const arena = new ArenaManager(getMap('platforms'), 90, 'normal', DEFAULT_MODIFIERS, new Rng(1));
+    const noop = (() => undefined) as never;
+    // Find a moment when a platform sits on the +x axis with a narrow gap to the island.
+    let found: { t: number; gapStart: number; gapEnd: number } | null = null;
+    for (let t = 0; t < 60 && !found; t += 0.05) {
+      arena.update(t, 1 / 60, noop);
+      const R = arena.safeRadiusAt(t);
+      let x = 0;
+      while (x < 400 && arena.isSolid(x, 0, R)) x += 1;
+      const gapStart = x;
+      while (x < 400 && !arena.isSolid(x, 0, R)) x += 1;
+      const width = x - gapStart;
+      if (x < 400 && width >= 6 && width <= 30) found = { t, gapStart, gapEnd: x };
+    }
+    expect(found).not.toBeNull();
+    const { t, gapEnd } = found!;
+    const me = bot(gapEnd + 6, 0);
+    const c = new BotController(me, new Rng(1));
+    const w: BotWorld = { fighters: [me], arena, items: [], time: t, phase: 'playing', duration: 90 };
+    const ahead = me.radius + 22; // standing still: the look-ahead used by the hard guard
+    // The end point of the look-ahead is on the island again, yet the guard must refuse.
+    expect(arena.isThreatened(me.pos.x - ahead, 0, t, 0.6)).toBe(false);
+    const guard = (c as unknown as { groundAheadUnsafe: BotController['pathSafe'] }).groundAheadUnsafe;
+    expect(guard.call(c, w, { x: -1, y: 0 }, ahead)).toBe(true);
+  });
+});
+
 describe('Bot decision logic', () => {
   it('a bot standing at the edge prefers to retreat', () => {
     const me = bot(330, 0);

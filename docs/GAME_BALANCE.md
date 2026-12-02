@@ -64,19 +64,29 @@ A unit test enforces that no character is both faster and heavier than average.
 ## Balance check
 
 `npm run sim` runs 6 bot-only matches per map (mixed Normal/Hard/Expert). For tuning, the same setup was run with
-48 matches per map (seeds 1001–1048), before and after the 1.0.2 platform fix (2026-12-02):
+48 matches per map (seeds 1001–1048). Latest results (1.0.3, 2026-12-02):
 
-| Map              | Avg match length  | KOs credited  | Self-eliminations          |
-| ---------------- | ----------------- | ------------- | -------------------------- |
-| Grass Island     | 88.0 s            | 304           | 32 (10 %)                  |
-| Frozen Lake      | 37.2 s            | 326           | 10 (3 %)                   |
-| Lava Arena       | 72.6 s            | 311           | 24 (7 %)                   |
-| Space Station    | 51.1 s            | 328           | 8 (2 %)                    |
-| Moving Platforms | 89.2 s (was 58.1) | 263 (was 195) | 73 — 22 % (was 141 — 42 %) |
+| Map              | Avg match length | KOs credited | Self-eliminations |
+| ---------------- | ---------------- | ------------ | ----------------- |
+| Grass Island     | 88.0 s           | 304          | 32 (10 %)         |
+| Frozen Lake      | 37.2 s           | 326          | 10 (3 %)          |
+| Lava Arena       | 72.6 s           | 311          | 24 (7 %)          |
+| Space Station    | 51.1 s           | 328          | 8 (2 %)           |
+| Moving Platforms | 91.3 s           | 279          | 57 (17 %)         |
 
-The first four maps are bit-for-bit unchanged by the fix. On Moving Platforms most remaining self-eliminations are
-bots retreating off a platform late in the match; a "check the walk across the gap first" rule was tried and only
-gained 1 point, so it was not kept.
+Moving Platforms history: 1.0.1 → 141 self-eliminations (42 %), avg 58.1 s; 1.0.2 → 73 (22 %); 1.0.3 → 57 (17 %).
+The other four maps are bit-for-bit unchanged by both fixes.
+
+About a third of what is left on Moving Platforms is Sudden Death doing its job (the arena shrinks to nothing and
+the last bots fall together — a draw by the rules). The rest is spread over crowding at the island edge and
+collisions; no single cause remains.
+
+**What the 1.0.3 fix changed:** bots walked off the inner edge of a platform into the gap next to the island. The
+bot's "never step onto unsafe ground" guard checked a single point ~45–60 px ahead; when the gap was narrower than
+that, the point landed on the island across the gap and read as safe. On platform maps the guard now checks the
+whole stretch every 12 px (platform-origin falls during normal play roughly halved). Tried and dropped: "only retreat
+across a gap if the walk is possible, otherwise stay on the platform" — bots then rode platforms outward in Sudden
+Death and fell more (133 vs 111 self-eliminations in 96 matches).
 
 **What the 1.0.2 fix changed (Moving Platforms only):** two thirds of the self-eliminations happened _during the
 bot's own dash_ along a path it had checked. Causes: (1) on the dash tick, the anti-slide steering bent the dash away

@@ -9,7 +9,7 @@ Lobby, character, movement + dash, physics collisions, 7 bots, elimination/victo
 8 characters, 5 maps, 9 power-ups, 4 bot difficulties, Custom Battle, Daily Challenge (local), procedural audio and
 animations, local progression (XP, coins, skins, titles, achievements).
 
-Follow-ups: bots retreating off platforms late in a match, sprite-sheet animation pass, more skins.
+Follow-ups: sprite-sheet animation pass, more skins.
 
 ## Phase 3 — Online Multiplayer
 

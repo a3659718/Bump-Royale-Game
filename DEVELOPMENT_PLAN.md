@@ -59,7 +59,7 @@ ranked, tournaments, boss battles, spectator mode, accounts, global leaderboards
 
 ## Known issues
 
-- Bots on Moving Platforms self-eliminate more often than elsewhere (22 % of eliminations, down from 42 % in 1.0.1).
+- Bots on Moving Platforms self-eliminate more often than elsewhere (17 % of eliminations, down from 42 % in 1.0.1; a third of those are the Sudden Death finale).
 - In environments without GPU acceleration rendering falls back to Canvas (~22 fps in headless software rendering);
   real GPUs use WebGL. Below 12 fps the game runs in slow motion.
 - The in-app preview pane used during development throttles animation frames when hidden, so visual verification
