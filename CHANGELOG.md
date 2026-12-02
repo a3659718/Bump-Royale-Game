@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/), versioning: SemVer.
 
+## [1.2.0] — 2026-12-02
+
+### Added
+
+- 🏆 **Island Tour** campaign (闖關模式): 12 stages across all 9 maps with rising difficulty (Easy → Expert, 3 → 7
+  bots, special rules on some stages). Each stage has three star goals — reach the target place, also hit a
+  knock-out goal, win the match. Clearing a stage unlocks the next; stars are kept per stage, every new star pays
+  +15 coins, and clearing the final stage unlocks the new _Island Hero_ achievement. Results show which goals were
+  met, with **Next Stage** / **Retry** buttons. Translated into all four languages.
+- Save data gains a `campaign` field (validated like the rest; older saves simply start the tour from stage 1).
+
 ## [1.1.1] — 2026-12-02
 
 ### Fixed

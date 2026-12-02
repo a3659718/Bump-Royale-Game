@@ -57,6 +57,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     check: (c) => c.me.itemsCollected >= 5,
   },
   { id: 'veteran', nameKey: 'ach.veteran', descKey: 'ach.veteran.desc', check: (c) => c.stats.matches >= 10 },
+  // Awarded by applyCampaignResult when the last campaign stage is cleared.
+  { id: 'islandHero', nameKey: 'ach.islandHero', descKey: 'ach.islandHero.desc', check: () => false },
 ];
 
 export const TITLES: { id: string; key: MessageKey; unlocked: (s: SaveData, level: number) => boolean }[] = [

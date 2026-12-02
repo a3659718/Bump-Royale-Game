@@ -1,5 +1,6 @@
 import { CHARACTER_IDS } from '../config/characters.config';
 import { GAME } from '../config/game.config';
+import { CAMPAIGN_STAGES } from '../config/campaign.config';
 import { MAP_IDS } from '../config/maps.config';
 import { detectLocale, isLocale, type Locale } from '../i18n';
 import { DEFAULT_CUSTOM, type CustomOptions } from '../services/MatchFactory';
@@ -84,6 +85,8 @@ export interface SaveData {
   stats: Stats;
   achievements: Record<string, number>;
   daily: Record<string, DailyRecord>;
+  /** Campaign: best stars (1–3) per cleared stage id. */
+  campaign: Record<string, number>;
   custom: CustomOptions;
 }
 
@@ -128,6 +131,7 @@ export function defaultSave(): SaveData {
     },
     achievements: {},
     daily: {},
+    campaign: {},
     custom: { ...DEFAULT_CUSTOM },
   };
 }
@@ -258,6 +262,14 @@ export function validateSave(raw: unknown): SaveData {
         bestKos: int(r.bestKos, 0, 0, 99),
         attempts: int(r.attempts, 0),
       };
+    }
+  }
+
+  if (isObj(raw.campaign)) {
+    for (const st of CAMPAIGN_STAGES) {
+      const v = raw.campaign[String(st.id)];
+      if (typeof v === 'number' && Number.isFinite(v) && v >= 1)
+        d.campaign[String(st.id)] = Math.min(3, Math.round(v));
     }
   }
 

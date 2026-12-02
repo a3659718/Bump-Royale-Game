@@ -111,6 +111,26 @@ test.describe('desktop', () => {
     await expect(page.getByTestId('stat-Matches played')).toHaveText('1');
   });
 
+  test('campaign: stage 1 plays, shows its goals and keeps stage 2 locked until cleared', async ({
+    page,
+  }) => {
+    await page.goto('/?debug=1');
+    await page.getByTestId('menu-campaign').click();
+    await expect(page.getByTestId('campaign')).toBeVisible();
+    await expect(page.getByTestId('campaign-progress')).toContainText('0 / 36');
+    await page.getByTestId('stage-2').click();
+    await expect(page.getByTestId('stage-locked')).toBeVisible();
+    await page.getByTestId('stage-1').click();
+    await page.getByTestId('stage-start').click();
+    await waitForState(page, 'PLAYING');
+    await walkOffEdge(page);
+    await page.getByTestId('skip-results').click();
+    await expect(page.getByTestId('campaign-result')).toBeVisible();
+    await expect(page.getByTestId('next-stage')).toHaveCount(0); // walked off: not cleared
+    await page.getByTestId('to-campaign').click();
+    await expect(page.getByTestId('campaign')).toBeVisible();
+  });
+
   test('closing the page right after a knock-out still saves the match', async ({ page }) => {
     await page.goto('/?debug=1');
     await page.getByTestId('quick-play').click();

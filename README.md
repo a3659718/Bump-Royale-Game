@@ -143,11 +143,14 @@ Items appear at random; touch one to pick it up. **You hold one at a time** and 
 
 ## Modes and difficulty
 
-| Mode                | Description                                                                                                     |
-| ------------------- | --------------------------------------------------------------------------------------------------------------- |
-| **Quick Play**      | One click: you + 7 bots on a random map                                                                         |
-| **Custom Battle**   | Choose bot count (1–7), difficulty, map, time limit, items on/off, shrink speed                                 |
-| **Daily Challenge** | One fixed map / character / rule set per day, the same for everyone; your best result is stored in your browser |
+| Mode                          | Description                                                                                                                                                                   |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Quick Play**                | One click: you + 7 bots on a random map                                                                                                                                       |
+| **🏆 Island Tour (campaign)** | 12 stages across all 9 maps with rising difficulty. ★ reach the target place, ★★ also hit the KO goal, ★★★ win. Clearing a stage unlocks the next; every new star pays +15 🪙 |
+| **Custom Battle**             | Choose bot count (1–7), difficulty, map, time limit, items on/off, shrink speed                                                                                               |
+| **Daily Challenge**           | One fixed map / character / rule set per day, the same for everyone; your best result is stored in your browser                                                               |
+
+<img src="docs/screenshots/campaign-en.png" alt="Island Tour campaign" width="640" />
 
 Bot difficulty: **Easy** (slow reactions, frequent mistakes), **Normal**, **Hard**, **Expert** (fast, predicts, rarely errs).
 Every level uses the same physics and cooldowns as the player — only reaction time, judgement and mistakes differ.
@@ -214,7 +217,7 @@ npm run dev          # http://localhost:5173
 | `npm run preview`              | Serve `dist/` on http://localhost:4173                                                                                |
 | `npm run lint`                 | ESLint                                                                                                                |
 | `npm run typecheck`            | TypeScript checks                                                                                                     |
-| `npm run test`                 | Vitest unit + integration (125 tests, incl. a bot-vs-bot balance sim on all 9 maps)                                   |
+| `npm run test`                 | Vitest unit + integration (133 tests, incl. a bot-vs-bot balance sim on all 9 maps)                                   |
 | `npm run test:e2e`             | Playwright: builds, then plays real matches at desktop and phone sizes (first run: `npx playwright install chromium`) |
 | `node scripts/smoke.mjs [url]` | Headless smoke match with screenshots                                                                                 |
 
@@ -265,7 +268,7 @@ Daily Challenge and future online play. See [docs/ARCHITECTURE.md](docs/ARCHITEC
 
 On every push to `main`:
 
-1. **CI** runs lint, typecheck, 125 tests, the build and 7 browser E2E tests;
+1. **CI** runs lint, typecheck, 133 tests, the build and 9 browser E2E tests;
 2. if it passes, **Deploy** publishes `dist/` to the `gh-pages` branch → **GitHub Pages**:
    https://a3659718.github.io/Bump-Royale-Game/
 

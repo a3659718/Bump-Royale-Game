@@ -58,6 +58,8 @@ export interface MatchConfig {
   shrinkSpeed: ShrinkSpeed;
   modifiers: RuleModifiers;
   participants: ParticipantConfig[];
+  /** Campaign stage id (campaign matches only). */
+  campaignStage?: number;
 }
 
 export interface PlayerState {

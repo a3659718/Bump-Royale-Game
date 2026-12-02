@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
 import { CHARACTERS } from '../../config/characters.config';
 import { isLocale, LOCALES } from '../../i18n';
+import { CAMPAIGN_STAGES } from '../../config/campaign.config';
+import { totalStars } from '../../services/Campaign';
 import { levelFromXp } from '../../services/Progression';
 import { useApp } from '../../state/AppContext';
 import { Avatar, Btn } from '../../components/ui';
+import { CampaignScreen } from './CampaignScreen';
 import { CustomBattle } from './CustomBattle';
 import { DailyChallengeScreen } from './DailyChallenge';
 import { HowToPlay } from './HowToPlay';
@@ -13,6 +16,8 @@ import { SettingsScreen } from './SettingsScreen';
 export function MainMenu(): ReactNode {
   const { page } = useApp();
   switch (page) {
+    case 'campaign':
+      return <CampaignScreen />;
     case 'custom':
       return <CustomBattle />;
     case 'daily':
@@ -80,6 +85,17 @@ function Home(): ReactNode {
         <div className="playing-as">
           {t('menu.playingAs', { name: t(`char.${CHARACTERS[charId].id}.name` as never) })}
         </div>
+        <Btn
+          variant="primary"
+          className="menu-campaign"
+          onClick={() => setPage('campaign')}
+          testId="menu-campaign"
+        >
+          🏆 {t('menu.campaign')}
+          <span className="menu-campaign-stars">
+            ⭐ {totalStars(save)}/{CAMPAIGN_STAGES.length * 3}
+          </span>
+        </Btn>
         <div className="menu-grid">
           <Btn variant="primary" onClick={() => actions.openCharacterSelect(null)} testId="menu-characters">
             🐾 {t('menu.characters')}

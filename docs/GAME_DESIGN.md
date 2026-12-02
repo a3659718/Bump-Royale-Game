@@ -132,6 +132,18 @@ Seed = hash of the local date. Picks map, a fixed character, bot difficulty and 
 Heavy Hitters (+40 % knockback), Item Rain (×2.5 item spawns), Moonwalk (permanent low gravity) or Classic.
 Best placement/KOs and attempts are stored locally only.
 
+## Island Tour (campaign)
+
+12 fixed stages (`src/config/campaign.config.ts`), each a normal match with a fixed seed, map, bot count,
+difficulty and sometimes a rule (Item Rain on stage 6, Heavy Hitters on stage 11). The player uses their own character.
+Stars are three goals of one match: ★ finish at `goalPlace` or better (clears the stage, unlocks the next),
+★★ clear it with at least `koGoal` knock-outs, ★★★ win outright (draws don't count). The best stars per stage are
+kept; every star earned for the first time pays +15 coins. Clearing stage 12 (win on Donut Island vs 7 Expert bots)
+unlocks the _Island Hero_ achievement.
+
+Tuning: a Hard bot playing in the human's seat (24 seeds per stage) clears stages 1–10 about 40–70 % of the time,
+stage 11 about 30 % and the finale about 17 % — a proxy for the difficulty curve, not real human win rates.
+
 ## Not yet available (shown as "Coming later" in the lobby)
 
 Online Multiplayer, Private Room, Team Battle, Football, Capture the Flag, Ranked, Tournament, Boss Battle, Spectator Mode.

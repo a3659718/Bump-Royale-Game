@@ -8,7 +8,7 @@ export type MapId =
 
 export type Difficulty = 'easy' | 'normal' | 'hard' | 'expert';
 
-export type GameMode = 'quick' | 'custom' | 'daily';
+export type GameMode = 'quick' | 'custom' | 'daily' | 'campaign';
 
 export type ShrinkSpeed = 'slow' | 'normal' | 'fast';
 

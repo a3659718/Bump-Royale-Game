@@ -14,8 +14,10 @@ Follow-ups: sprite-sheet animation pass, more skins.
 v1.1 added 4 more maps (Desert Quicksand, Cloud Bounce, Donut Island, Candy Factory — 9 in total) and Japanese /
 Korean.
 
-Next content ideas: 🏴‍☠️ Pirate Ship (tilting deck that slides everyone toward one side), a single-player
-campaign / challenge ladder (e.g. "win on Donut Island against 3 expert bots", star ratings per stage).
+v1.2 added the 🏆 Island Tour campaign (12 stages, 3 stars each).
+
+Next content ideas: 🏴‍☠️ Pirate Ship (tilting deck that slides everyone toward one side), more campaign chapters,
+boss stages.
 
 ## Phase 3 — Online Multiplayer
 

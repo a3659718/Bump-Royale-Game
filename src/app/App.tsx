@@ -11,6 +11,7 @@ import {
   quickBattle,
   type HumanSetup,
 } from '../services/MatchFactory';
+import { applyCampaignResult, campaignMatch, getStage, type CampaignOutcome } from '../services/Campaign';
 import { applyMatchResult, ACHIEVEMENTS } from '../services/Progression';
 import { SaveDataManager } from '../storage/SaveDataManager';
 import type { SaveData } from '../storage/schema';
@@ -113,6 +114,10 @@ export function App(): ReactNode {
 
   const configForRepeat = useCallback((prev: MatchConfig): MatchConfig => {
     const human = humanFrom(saveManager.data);
+    if (prev.mode === 'campaign') {
+      const stage = getStage(prev.campaignStage ?? 1);
+      if (stage) return campaignMatch(human, stage);
+    }
     if (prev.mode === 'daily') {
       return dailyMatch(human, dailyChallenge());
     }
@@ -138,6 +143,15 @@ export function App(): ReactNode {
           buildMatch({ mode: 'custom', human: humanFrom(saveManager.data), custom: saveManager.data.custom }),
         ),
       startDaily: () => launch(dailyMatch(humanFrom(saveManager.data), dailyChallenge())),
+      startCampaign: (stageId) => {
+        const stage = getStage(stageId);
+        if (stage) launch(campaignMatch(humanFrom(saveManager.data), stage));
+      },
+      nextStage: () => {
+        const next = getStage((last?.config.campaignStage ?? 0) + 1);
+        if (!next || fsm.state !== 'RESULT_SCREEN') return;
+        launch(campaignMatch(humanFrom(saveManager.data), next));
+      },
       startFromCharacterSelect: () => {
         const human = humanFrom(saveManager.data);
         if (pendingStart?.mode === 'custom') {
@@ -161,15 +175,21 @@ export function App(): ReactNode {
         if (last?.result.matchId === result.matchId) return; // never settle twice
         const daily = match.mode === 'daily' ? { dateKey: dailyChallenge().dateKey } : null;
         let rewards = null as LastMatch['rewards'];
+        let campaign = null as CampaignOutcome | null;
         const tr = translator(saveManager.data.settings.locale);
         updateSave((d) => {
           rewards = applyMatchResult(d, result, 'p1', match.mapId, daily);
+          const me = result.standings.find((s) => s.id === 'p1');
+          if (match.mode === 'campaign' && match.campaignStage && me) {
+            campaign = applyCampaignResult(d, match.campaignStage, me, result.draw);
+          }
         });
-        for (const id of rewards?.newAchievements ?? []) {
+        const unlocked = [...(rewards?.newAchievements ?? []), ...(campaign?.newAchievements ?? [])];
+        for (const id of unlocked) {
           const def = ACHIEVEMENTS.find((a) => a.id === id);
           if (def) pushToast(`🏆 ${tr('ach.unlocked')} ${tr(def.nameKey)}`, 'achievement');
         }
-        setLast({ config: match, result, rewards });
+        setLast({ config: match, result, rewards, campaign });
         fsm.transition('RESULT_SCREEN');
       },
       pause: () => fsm.transition('PAUSED'),
