@@ -55,7 +55,7 @@ ranked, tournaments, boss battles, spectator mode, accounts, global leaderboards
 | Format             | `npx prettier --check .` | clean                                                                                                                                                          |
 | Unit + integration | `npm run test`           | **12 files, 125 tests passed**                                                                                                                                 |
 | E2E                | `npm run test:e2e`       | **7 passed** (desktop full flow, persistence, language, custom/daily, CSP, mobile portrait touch, mobile landscape); ran 3× in a row green after stabilisation |
-| Build              | `npm run build`          | ✅ index 127 KB gz (4 languages), Phaser chunk 318 KB gz (lazy)                                                                                                              |
+| Build              | `npm run build`          | ✅ index 127 KB gz (4 languages), Phaser chunk 318 KB gz (lazy)                                                                                                |
 
 ## Known issues
 
