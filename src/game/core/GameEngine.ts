@@ -316,6 +316,17 @@ export class GameEngine {
     this.cb.onEnd(result);
   }
 
+  /**
+   * The page is being hidden or closed. If the human is already knocked out their result is final,
+   * so settle the match now (instantly simulating the rest) — otherwise closing the tab while
+   * spectating would throw away the XP, coins and stats of that match. Returns true if it settled.
+   */
+  settleIfHumanOut(): boolean {
+    if (this.endReported || !this.meOut || this.session.ended) return false;
+    this.skipToResults();
+    return true;
+  }
+
   pause(): void {
     if (this.paused || this.session.ended) return;
     this.paused = true;

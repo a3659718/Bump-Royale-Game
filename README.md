@@ -160,7 +160,7 @@ Every level uses the same physics and cooldowns as the player — only reaction 
 - 7 achievements: First Victory, Triple Knockout, Last Second Survivor (win in Sudden Death), Ice Master, No Dash Victory, Power-up Collector, Bump Veteran.
 - The **Statistics** page shows matches, wins, KOs, best placement and more.
 
-> Progress is stored in **this browser on this device** (LocalStorage). Another browser, private mode or clearing site data starts fresh.
+> Progress is stored in **this browser on this device** (LocalStorage). Another browser, private mode, in-app browsers (LINE, Facebook, Instagram…) or clearing site data starts fresh — open the link in Chrome / Safari to keep your level.
 
 ## Settings and accessibility
 

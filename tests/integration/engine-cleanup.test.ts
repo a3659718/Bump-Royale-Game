@@ -98,3 +98,29 @@ describe('LocalStorage persistence', () => {
     expect(m2.data.settings.locale).toBe('zh-TW');
   });
 });
+
+describe('Closing the page after being knocked out', () => {
+  it('settles the match once (so XP/stats are saved) and never while the human is alive', () => {
+    const cb = callbacks();
+    const engine = new GameEngine(makeConfig({ seed: 7 }), defaultSave().settings, cb);
+    engine.start();
+    expect(engine.settleIfHumanOut()).toBe(false); // still alive: closing is an abandon, not a result
+    // Push the idle human off the island and let the simulation notice.
+    const me = engine.session.fighters.find((f) => f.id === 'p1')!;
+    let frames = 0;
+    while (!engine.session.ended && frames < 60 * 30) {
+      me.pos.x = 2000;
+      engine.frame(1000 / 60);
+      frames++;
+      const hud = cb.onHud.mock.calls.at(-1)?.[0] as { meOut?: boolean } | undefined;
+      if (hud?.meOut) break;
+    }
+    expect(cb.onEnd).not.toHaveBeenCalled();
+    expect(engine.settleIfHumanOut()).toBe(true);
+    expect(cb.onEnd).toHaveBeenCalledOnce();
+    const result = cb.onEnd.mock.calls[0]![0] as { standings: { id: string; placement: number }[] };
+    expect(result.standings.find((s) => s.id === 'p1')!.placement).toBeGreaterThan(1);
+    expect(engine.settleIfHumanOut()).toBe(false); // never twice
+    engine.destroy();
+  });
+});

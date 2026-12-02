@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/), versioning: SemVer.
 
+## [1.1.1] — 2026-12-02
+
+### Fixed
+
+- Progress could be lost when closing the page: a match was only saved when its results screen opened, so getting
+  knocked out and then closing the tab (or the phone suspending it), or quitting to the menu from the pause menu
+  while spectating, threw the whole match away — XP, coins and stats. Once you are knocked out your result is
+  final, so the match is now settled and saved as soon as the page is hidden or closed, and "Quit to menu" after a
+  knock-out shows the results instead of discarding them. Leaving while still alive is an abandon (no reward), as
+  before.
+
 ## [1.1.0] — 2026-12-02
 
 ### Added

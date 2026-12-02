@@ -111,6 +111,18 @@ test.describe('desktop', () => {
     await expect(page.getByTestId('stat-Matches played')).toHaveText('1');
   });
 
+  test('closing the page right after a knock-out still saves the match', async ({ page }) => {
+    await page.goto('/?debug=1');
+    await page.getByTestId('quick-play').click();
+    await waitForState(page, 'PLAYING');
+    await walkOffEdge(page);
+    // No "See results": the player just closes / reloads the tab while the bots keep fighting.
+    await page.reload();
+    await page.getByTestId('menu-stats').click();
+    await expect(page.getByTestId('stats-screen')).toBeVisible();
+    await expect(page.getByTestId('stat-Matches played')).toHaveText('1');
+  });
+
   test('language switch (繁中/日本語/한국어) and back, persisted', async ({ page }) => {
     await page.goto('/');
     await page.getByTestId('lang-switch').selectOption('zh-TW');

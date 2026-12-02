@@ -86,16 +86,26 @@ export function GameView(props: { config: MatchConfig }): ReactNode {
       const cur = appRef.current;
       if (['COUNTDOWN', 'PLAYING', 'SUDDEN_DEATH'].includes(cur.state) && cur.actions.pause()) engine.pause();
     };
+    // Closing the tab (or the phone killing it in the background) after being knocked out must
+    // still bank the match: mobile browsers often only fire visibilitychange, desktop fires pagehide.
+    const settle = () => {
+      engine.settleIfHumanOut();
+    };
     const onVis = () => {
-      if (document.visibilityState === 'hidden') autoPause();
+      if (document.visibilityState === 'hidden') {
+        settle();
+        autoPause();
+      }
     };
     window.addEventListener('blur', autoPause);
+    window.addEventListener('pagehide', settle);
     document.addEventListener('visibilitychange', onVis);
     document.body.classList.add('in-game');
 
     return () => {
       cancelled = true;
       window.removeEventListener('blur', autoPause);
+      window.removeEventListener('pagehide', settle);
       document.removeEventListener('visibilitychange', onVis);
       document.body.classList.remove('in-game');
       host?.destroy();
@@ -177,7 +187,14 @@ export function GameView(props: { config: MatchConfig }): ReactNode {
               >
                 {save.settings.muted ? '🔈' : '🔇'} {t('action.mute')}
               </Btn>
-              <Btn variant="danger" onClick={app.actions.toLobby} testId="quit">
+              <Btn
+                variant="danger"
+                onClick={() => {
+                  // Already knocked out? Bank the match (shows the results) instead of discarding it.
+                  if (!engine?.settleIfHumanOut()) app.actions.toLobby();
+                }}
+                testId="quit"
+              >
                 🏠 {t('hud.quit')}
               </Btn>
             </div>
