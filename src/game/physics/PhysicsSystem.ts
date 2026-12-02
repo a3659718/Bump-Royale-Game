@@ -76,6 +76,11 @@ export class PhysicsSystem {
         f.vel.x += wind.x * dt;
         f.vel.y += wind.y * dt;
       }
+      const tilt = env.arena.tiltForce();
+      if (tilt) {
+        f.vel.x += tilt.x * dt;
+        f.vel.y += tilt.y * dt;
+      }
     }
 
     if (!dashing) {

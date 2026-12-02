@@ -77,8 +77,14 @@ A unit test enforces that no character is both faster and heavier than average.
 | Cloud Bounce     | 39.7 s           | 324          | 12 (4 %)          |
 | Donut Island     | 66.4 s           | 302          | 31 (9 %)          |
 | Candy Factory    | 75.5 s           | 323          | 13 (4 %)          |
+| Pirate Ship      | 61.2 s           | 322          | 14 (4 %)          |
 
-1.1.0 adds the last four maps; the first five are bit-for-bit identical to 1.0.3 (the new bot logic only switches on
+1.3.0 adds the Pirate Ship (the other nine maps are bit-for-bit unchanged). Its tilt was tuned for players, not bots:
+at 320 px/s² for 4 s a player standing still in the middle slid right off the deck, so it is now 220 px/s² for 3 s
+(an idle player slides ~190 of the 240 px to the edge). Bots walk to the high side during the warning and lean into
+the slope; with the tilt switched off the same map averaged 58.2 s / 2 % self-eliminations.
+
+1.1.0 adds four maps; the first five are bit-for-bit identical to 1.0.3 (the new bot logic only switches on
 for ring terrain and conveyor belts). Cloud Bounce first measured 32.1 s / 6 % self-eliminations on a r=336 island;
 widening it to r=368 and shortening the low-gravity spells (9 s → 8 s, every 16 s → 18 s) gave 39.7 s / 4 %.
 On Donut Island bots treat the middle of the ring as "safe" and count the inner hole as an edge when choosing whom

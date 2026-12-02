@@ -19,6 +19,11 @@ export type HazardConfig =
   | { kind: 'lowGravity'; start: number; interval: number; duration: number; warn: number }
   /** Rotating bumpers orbiting the centre. */
   | { kind: 'bumpers'; count: number; orbitRadius: number; angularSpeed: number; radius: number }
+  /**
+   * Tilting deck (Pirate Ship): every `interval` s from `start` the whole deck tips for `on` s, pushing
+   * everyone standing on it along ±y (port / starboard, alternating) at `force` px/s², after `warn` s of warning.
+   */
+  | { kind: 'tilt'; start: number; interval: number; on: number; warn: number; force: number }
   /** Rectangular wind zones that toggle on/off. */
   | {
       kind: 'wind';
@@ -319,6 +324,37 @@ export const MAPS: Record<MapId, MapDef> = {
       pattern: 'candy',
     },
     ambient: 'meadow',
+    shrink: { enabled: true, speed: 1, minFraction: 0.12 },
+    itemSpawnRadius: 300,
+  },
+  pirate: {
+    id: 'pirate',
+    // A long deck: the bow and stern are the first to go when the arena shrinks.
+    terrain: { kind: 'superellipse', rx: 432, ry: 240, n: 2.6 },
+    friction: 'normal',
+    spawnRadius: 200,
+    hazards: [
+      // The ship rolls: first to starboard, next time to port, and so on.
+      { kind: 'tilt', start: 12, interval: 12, on: 3, warn: 2.5, force: 220 },
+      // Loose barrels roll across the deck.
+      {
+        kind: 'movingObstacles',
+        obstacles: [
+          { ax: -176, ay: -170, bx: -176, by: 170, radius: 24, period: 5 },
+          { ax: 176, ay: 170, bx: 176, by: -170, radius: 24, period: 5.6 },
+        ],
+      },
+    ],
+    theme: {
+      background: '#7cc6e8',
+      voidColor: '#2f7fb3',
+      ground: '#c8915a',
+      groundAlt: '#b9824d',
+      groundEdge: '#6e4524',
+      accent: '#ffe08a',
+      pattern: 'wood',
+    },
+    ambient: 'wind',
     shrink: { enabled: true, speed: 1, minFraction: 0.12 },
     itemSpawnRadius: 300,
   },

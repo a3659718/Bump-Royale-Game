@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/), versioning: SemVer.
 
+## [1.3.0] — 2026-12-02
+
+### Added
+
+- 🏴‍☠️ **Pirate Ship** (10th map): a long wooden deck at sea. From 12 s on, every 12 s the ship tips to one side for
+  3 s — the next time to the other side — pushing everyone on deck toward the sea. A 2.5 s warning (banner, sound and
+  blinking red arrows pointing downhill) comes first, the low half darkens while tilted, and two barrels roll across
+  the deck. Bots head for the high side and lean into the slope. Translated into all four languages.
+- Campaign stage 11 now takes place on the Pirate Ship ("Stormy Seas", Heavy Hitters rule) instead of a second
+  Frozen Lake stage; stars already earned on stage 11 are kept.
+
 ## [1.2.0] — 2026-12-02
 
 ### Added

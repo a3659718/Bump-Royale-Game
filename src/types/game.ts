@@ -4,7 +4,7 @@ export type ItemType =
   'speed' | 'giant' | 'shield' | 'bomb' | 'superDash' | 'iceTrap' | 'magnet' | 'shrink' | 'spring';
 
 export type MapId =
-  'grass' | 'frozen' | 'lava' | 'space' | 'platforms' | 'desert' | 'clouds' | 'donut' | 'candy';
+  'grass' | 'frozen' | 'lava' | 'space' | 'platforms' | 'desert' | 'clouds' | 'donut' | 'candy' | 'pirate';
 
 export type Difficulty = 'easy' | 'normal' | 'hard' | 'expert';
 

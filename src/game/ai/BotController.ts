@@ -125,6 +125,21 @@ export class BotController {
       }
     }
 
+    // Tilting deck: lean uphill against the slide (also while the tilt is announced).
+    const arena = world.arena;
+    if (
+      (arena.tiltActive || arena.tiltWarning) &&
+      me.dashTimer <= 0 &&
+      !(this.pending.dash && this.dashDir)
+    ) {
+      move.y -= arena.tiltDir * (arena.tiltActive ? Math.min(0.9, arena.tiltStrength / 400) : 0.35);
+      const ml = Math.hypot(move.x, move.y);
+      if (ml > 1) {
+        move.x /= ml;
+        move.y /= ml;
+      }
+    }
+
     // A dash whose path was checked in decide() goes exactly that way. On maps with
     // moving platforms the corrections below must not bend it: the bent direction was
     // never checked and often led into a gap. On solid islands the bend points back
@@ -257,6 +272,10 @@ export class BotController {
     }
     // Ring maps have no middle: head for the middle of the ring instead.
     if (world.arena.innerRadius > 0) return world.arena.restPoint(world.time, me.pos.x, me.pos.y);
+    // Tilting deck: the safe spot is on the high side of the ship.
+    const a = world.arena;
+    if (a.tiltActive || a.tiltWarning)
+      return { x: 0, y: -a.tiltDir * Math.min(90, a.safeRadiusAt(world.time) * 0.3) };
     return { x: 0, y: 0 };
   }
 

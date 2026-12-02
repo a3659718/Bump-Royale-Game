@@ -174,7 +174,13 @@ export class ArenaScene extends Phaser.Scene implements Renderer {
     const mapId = session.arena.def.id;
     const decoCount = settings.lowQuality ? 18 : 46;
     const decoFrame: AtlasFrame =
-      mapId === 'space' ? 'star' : mapId === 'lava' ? 'ember' : mapId === 'frozen' ? 'ripple' : 'cloud';
+      mapId === 'space'
+        ? 'star'
+        : mapId === 'lava'
+          ? 'ember'
+          : mapId === 'frozen' || mapId === 'pirate'
+            ? 'ripple'
+            : 'cloud';
     for (let i = 0; i < decoCount; i++) {
       const img = this.add
         .image(rnd.between(-950, 950), rnd.between(-750, 750), this.atlasKey, decoFrame)
@@ -422,6 +428,7 @@ export class ArenaScene extends Phaser.Scene implements Renderer {
       g.strokeCircle(z.x, z.y, z.r);
     }
     this.drawBelts(session, reduced);
+    this.drawTilt(session, reduced);
     if (a.windActive || a.windWarning) {
       for (const z of a.windZones) {
         g.fillStyle(0xffffff, a.windActive ? 0.18 : 0.06);
@@ -451,6 +458,48 @@ export class ArenaScene extends Phaser.Scene implements Renderer {
             );
           }
         }
+      }
+    }
+  }
+
+  /**
+   * Tilting deck: the low side of the ship darkens and big arrows slide toward it. During the warning
+   * the arrows blink red so players can get to the high side in time.
+   */
+  private drawTilt(session: GameSession, reduced: boolean): void {
+    const a = session.arena;
+    if (!a.tiltActive && !a.tiltWarning) return;
+    const g = this.zoneG;
+    const dir = a.tiltDir;
+    const R = Math.min(a.safeRadiusAt(session.time), a.fullRadius);
+    // The deck's own extent (the shading must not spill over the sea).
+    const terr = a.def.terrain;
+    const halfW = Math.min(R, terr.kind === 'superellipse' ? terr.rx : R);
+    const halfH = Math.min(R, terr.kind === 'superellipse' ? terr.ry : R);
+    if (a.tiltActive) {
+      // Shade the floor tiles on the low half (the side dipping toward the sea), darker toward the edge.
+      const safeR = a.safeRadiusAt(session.time);
+      const half = TILE_SIZE / 2;
+      for (let band = 0; band < 4; band++) {
+        g.fillStyle(0x0b3d66, 0.07 + band * 0.05);
+        for (let k = 0; k < a.grid.base.length; k++) {
+          const y = tileCenter(Math.floor(k / GRID_SIZE));
+          if (y * dir <= 0 || Math.min(3, Math.floor((4 * Math.abs(y)) / halfH)) !== band) continue;
+          if (!a.tileSolid(k, safeR)) continue;
+          g.fillRect(tileCenter(k % GRID_SIZE) - half, y - half, TILE_SIZE, TILE_SIZE);
+        }
+      }
+    }
+    const blink = a.tiltWarning && (reduced || Math.floor(this.t * 5) % 2 === 0);
+    const color = a.tiltActive ? 0xffffff : blink ? 0xff2d55 : 0xffffff;
+    const alpha = a.tiltActive ? 0.55 : 0.85;
+    const off = reduced || !a.tiltActive ? 0 : (this.t * 60) % 60;
+    g.fillStyle(color, alpha);
+    for (let x = -halfW + 70; x <= halfW - 70; x += 140) {
+      for (const base of [-90, 30]) {
+        const y = (base + off) * dir;
+        // Chevron pointing toward +dir·y.
+        g.fillTriangle(x, y + dir * 26, x - 22, y - dir * 6, x + 22, y - dir * 6);
       }
     }
   }

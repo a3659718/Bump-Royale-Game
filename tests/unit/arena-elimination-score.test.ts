@@ -201,3 +201,45 @@ describe('New map mechanics (v1.1)', () => {
     expect(arena('grass').conveyorAt(cx, cy)).toBeNull();
   });
 });
+
+describe('Pirate Ship tilting deck', () => {
+  const noop = (() => undefined) as never;
+  const tiltDef = () => {
+    const h = getMap('pirate').hazards.find((x) => x.kind === 'tilt');
+    if (!h || h.kind !== 'tilt') throw new Error('pirate has no tilt');
+    return h;
+  };
+
+  it('warns first, then pushes everyone toward one side, then the other side next time', () => {
+    const h = tiltDef();
+    const a = arena('pirate');
+    a.update(1, 1 / 60, noop);
+    expect(a.tiltActive || a.tiltWarning).toBe(false);
+    expect(a.tiltForce()).toBeNull();
+
+    a.update(h.start - 1, 1 / 60, noop); // inside the first warning
+    expect(a.tiltWarning).toBe(true);
+    const warnedDir = a.tiltDir;
+
+    a.update(h.start + 1, 1 / 60, noop);
+    expect(a.tiltActive).toBe(true);
+    expect(a.tiltDir).toBe(warnedDir); // the warning announced the right side
+    const f1 = a.tiltForce()!;
+    expect(f1.x).toBe(0);
+    expect(Math.abs(f1.y)).toBe(h.force);
+
+    a.update(h.start + h.on + 0.5, 1 / 60, noop);
+    expect(a.tiltActive).toBe(false);
+    expect(a.tiltForce()).toBeNull();
+
+    a.update(h.start + h.interval + 1, 1 / 60, noop);
+    expect(a.tiltActive).toBe(true);
+    expect(Math.sign(a.tiltForce()!.y)).toBe(-Math.sign(f1.y));
+  });
+
+  it('other maps never tilt', () => {
+    const a = arena('grass');
+    for (let t = 0; t < 60; t += 0.5) a.update(t, 1 / 60, noop);
+    expect(a.tiltActive || a.tiltWarning).toBe(false);
+  });
+});

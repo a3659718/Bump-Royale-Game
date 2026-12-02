@@ -133,6 +133,11 @@ export class ArenaManager {
   readonly innerRadius: number;
   windActive = false;
   windWarning = false;
+  /** Tilting deck (Pirate Ship): active / warning, which way (+1 = +y side goes down) and how hard. */
+  tiltActive = false;
+  tiltWarning = false;
+  tiltDir: 1 | -1 = 1;
+  tiltStrength = 0;
   lowGravity = false;
   lowGravityWarning = false;
 
@@ -382,6 +387,11 @@ export class ArenaManager {
     return !this.tileSolid(i, this.safeRadiusAt(t + lookahead));
   }
 
+  /** Push on everyone standing on the deck while it is tilted, else null. */
+  tiltForce(): Vec2 | null {
+    return this.tiltActive ? { x: 0, y: this.tiltDir * this.tiltStrength } : null;
+  }
+
   windForceAt(x: number, y: number): Vec2 | null {
     if (!this.windActive) return null;
     for (const z of this.windZones) {
@@ -585,6 +595,24 @@ export class ArenaManager {
             emit('HAZARD_ACTIVATED', { kind: 'conveyors', x: 0, y: 0, radius: 0 });
           }
           this.conveyorWarning = t % h.flipEvery >= h.flipEvery - h.warn;
+          break;
+        }
+        case 'tilt': {
+          const local = t - h.start;
+          const n = Math.floor(local / h.interval);
+          const cyc = local - n * h.interval;
+          const wasOn = this.tiltActive;
+          const wasWarning = this.tiltWarning;
+          this.tiltStrength = h.force;
+          this.tiltActive = local >= 0 && cyc < h.on;
+          this.tiltWarning = !this.tiltActive && (local < 0 ? local >= -h.warn : cyc >= h.interval - h.warn);
+          // During a tilt: that tilt's side. During the warning: the side of the coming tilt.
+          const k = this.tiltActive ? n : local < 0 ? 0 : n + 1;
+          this.tiltDir = k % 2 === 0 ? 1 : -1;
+          if (this.tiltActive && !wasOn) emit('HAZARD_ACTIVATED', { kind: 'tilt', x: 0, y: 0, radius: 0 });
+          if (this.tiltWarning && !wasWarning) {
+            emit('HAZARD_ACTIVATED', { kind: 'tiltWarning', x: 0, y: this.tiltDir, radius: 0 });
+          }
           break;
         }
         case 'wind': {

@@ -76,17 +76,18 @@ No stacking: re-collecting refreshes the timer; combined speed ×1.6 cap, knockb
 
 ## Maps
 
-| Map              | Terrain                                     | Hazards                                                                                                            |
-| ---------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Grass Island     | circle r=352                                | none (beginner)                                                                                                    |
-| Frozen Lake      | superellipse 400×345, all ice               | crack clusters every 5 s from 15 s (2.5 s warning, permanent)                                                      |
-| Lava Arena       | circle r=340, lava void                     | lava bursts (r=64) every 5 s from 10 s, 2 s warning, 3.5 s active; faster shrink                                   |
-| Space Station    | octagon 736×608                             | 2 rotating bumpers, low gravity 7 s every 22 s (2.5 s warning), vanishing panels every 11 s                        |
-| Moving Platforms | island r=150 + 4 orbiting 192×160 platforms | platforms drift inward as the arena shrinks, sliding log, timed wind zone                                          |
-| Desert Quicksand | superellipse 780×660                        | quicksand pits (r=56) every 6 s from 12 s, 2.5 s warning, 4.5 s open; sandstorm band (4 s on / 11 s off) from 20 s |
-| Cloud Bounce     | circle r=368                                | low gravity 8 s every 18 s, 4 orbiting bumpers, vanishing cloud patches (r=40) every 4 s                           |
-| Donut Island     | ring r=112…384 (hole in the middle)         | none; slower shrink (×0.75). Bots rest on the middle of the ring, never in the centre                              |
-| Candy Factory    | rounded square 736×704                      | 4 pinwheel conveyor belts (120 px/s, reverse every 14 s after a 2.5 s red flash), sliding lollipop                 |
+| Map              | Terrain                                     | Hazards                                                                                                                              |
+| ---------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Grass Island     | circle r=352                                | none (beginner)                                                                                                                      |
+| Frozen Lake      | superellipse 400×345, all ice               | crack clusters every 5 s from 15 s (2.5 s warning, permanent)                                                                        |
+| Lava Arena       | circle r=340, lava void                     | lava bursts (r=64) every 5 s from 10 s, 2 s warning, 3.5 s active; faster shrink                                                     |
+| Space Station    | octagon 736×608                             | 2 rotating bumpers, low gravity 7 s every 22 s (2.5 s warning), vanishing panels every 11 s                                          |
+| Moving Platforms | island r=150 + 4 orbiting 192×160 platforms | platforms drift inward as the arena shrinks, sliding log, timed wind zone                                                            |
+| Desert Quicksand | superellipse 780×660                        | quicksand pits (r=56) every 6 s from 12 s, 2.5 s warning, 4.5 s open; sandstorm band (4 s on / 11 s off) from 20 s                   |
+| Cloud Bounce     | circle r=368                                | low gravity 8 s every 18 s, 4 orbiting bumpers, vanishing cloud patches (r=40) every 4 s                                             |
+| Donut Island     | ring r=112…384 (hole in the middle)         | none; slower shrink (×0.75). Bots rest on the middle of the ring, never in the centre                                                |
+| Candy Factory    | rounded square 736×704                      | 4 pinwheel conveyor belts (120 px/s, reverse every 14 s after a 2.5 s red flash), sliding lollipop                                   |
+| Pirate Ship      | superellipse 864×480 (long deck)            | tilting deck from 12 s: every 12 s it tips for 3 s (220 px/s² toward ±y, alternating sides) after a 2.5 s warning; 2 rolling barrels |
 
 ## Bot AI
 
@@ -135,14 +136,14 @@ Best placement/KOs and attempts are stored locally only.
 ## Island Tour (campaign)
 
 12 fixed stages (`src/config/campaign.config.ts`), each a normal match with a fixed seed, map, bot count,
-difficulty and sometimes a rule (Item Rain on stage 6, Heavy Hitters on stage 11). The player uses their own character.
+difficulty and sometimes a rule (Item Rain on stage 6, Heavy Hitters on the Pirate Ship in stage 11). The player uses their own character.
 Stars are three goals of one match: ★ finish at `goalPlace` or better (clears the stage, unlocks the next),
 ★★ clear it with at least `koGoal` knock-outs, ★★★ win outright (draws don't count). The best stars per stage are
 kept; every star earned for the first time pays +15 coins. Clearing stage 12 (win on Donut Island vs 7 Expert bots)
 unlocks the _Island Hero_ achievement.
 
 Tuning: a Hard bot playing in the human's seat (24 seeds per stage) clears stages 1–10 about 40–70 % of the time,
-stage 11 about 30 % and the finale about 17 % — a proxy for the difficulty curve, not real human win rates.
+stage 11 about 40 % and the finale about 17 % — a proxy for the difficulty curve, not real human win rates.
 
 ## Not yet available (shown as "Coming later" in the lobby)
 

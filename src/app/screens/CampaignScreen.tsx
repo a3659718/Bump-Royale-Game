@@ -20,6 +20,7 @@ export const MAP_EMOJI: Record<MapId, string> = {
   clouds: '☁️',
   donut: '🍩',
   candy: '🍬',
+  pirate: '🏴‍☠️',
 };
 
 export function Stars(props: { n: number; className?: string }): ReactNode {

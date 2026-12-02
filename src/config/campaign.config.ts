@@ -139,7 +139,7 @@ export const CAMPAIGN_STAGES: readonly CampaignStage[] = [
   },
   {
     id: 11,
-    mapId: 'frozen',
+    mapId: 'pirate',
     bots: 7,
     difficulty: 'expert',
     goalPlace: 3,

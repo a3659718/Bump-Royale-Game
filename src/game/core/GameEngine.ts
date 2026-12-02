@@ -24,6 +24,7 @@ export type Banner =
   | { kind: 'suddenDeath' }
   | { kind: 'lowGravity' }
   | { kind: 'beltsReverse' }
+  | { kind: 'shipTilt' }
   | { kind: 'go' };
 
 export interface DebugInfo {
@@ -180,6 +181,10 @@ export class GameEngine {
     on('HAZARD_ACTIVATED', (p) => {
       if (p.kind === 'lowGravity') this.setBanner({ kind: 'lowGravity' }, 2);
       if (p.kind === 'conveyors') this.setBanner({ kind: 'beltsReverse' }, 2);
+      if (p.kind === 'tiltWarning') {
+        audio.play('warning');
+        this.setBanner({ kind: 'shipTilt' }, 2.5);
+      }
     });
     on('HAZARD_WARNING', (p) => this.renderer?.fx({ kind: 'warning', x: p.x, y: p.y, radius: p.radius }));
     on('PLAYER_DASHED', (p) => {
