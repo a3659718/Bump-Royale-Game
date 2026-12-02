@@ -1,0 +1,16 @@
+{
+  "name": "Bump Royale – 全民碰碰大亂鬥",
+  "short_name": "Bump Royale",
+  "description": "Bump. Survive. Be the Last One Standing!",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#8ec5ff",
+  "theme_color": "#7c5cff",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
